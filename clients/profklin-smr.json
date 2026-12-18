@@ -5,15 +5,15 @@
   "city": "Самара",
   "tagline": "Уборка квартир и химчистка мебели",
   "promoText": "Свободные окна до Нового года — расчёт за 20 секунд",
-  "accentColor": "#0284c7",
+  "accentColor": "#2b7297",
   "phone": "+7 (917) 101-89-89",
-  "whatsapp": "79171018989",
-  "telegram": "",
-  "vk": "",
+  "whatsapp": "",
+  "telegram": "Profklin_klining",
+  "vk": "profklin_samara",
   "email": "",
   "workHours": "Ежедневно с 08:00 до 22:00",
   "googleSheetCsvUrl": "",
-  "minOrder": 2500,
+  "minOrder": 3500,
   "priceSpreadPercent": 8,
   "comboDiscountPercent": 7,
   "cleaning": {
@@ -23,8 +23,8 @@
         "name": "Поддерживающая",
         "badge": "",
         "desc": "Пыль, полы, сантехника, поверхности кухни, вынос мусора",
-        "pricePerSqm": 80,
-        "minBase": 2500,
+        "pricePerSqm": 130,
+        "minBase": 4500,
         "hoursPerSqm": 0.045
       },
       {
@@ -32,8 +32,8 @@
         "name": "Генеральная",
         "badge": "Хит к НГ",
         "desc": "Труднодоступные места, жир и налёт, кафель, фасады, плинтусы",
-        "pricePerSqm": 150,
-        "minBase": 4200,
+        "pricePerSqm": 280,
+        "minBase": 6500,
         "hoursPerSqm": 0.085
       },
       {
@@ -41,8 +41,8 @@
         "name": "После ремонта",
         "badge": "",
         "desc": "Строительная пыль, следы клея и затирки, обеспыливание стен",
-        "pricePerSqm": 195,
-        "minBase": 5500,
+        "pricePerSqm": 300,
+        "minBase": 7500,
         "hoursPerSqm": 0.105
       }
     ],
@@ -70,7 +70,7 @@
         "id": "windows",
         "name": "Мытьё окон",
         "unit": "створка",
-        "price": 450,
+        "price": 600,
         "hours": 0.25,
         "max": 25
       },
@@ -130,7 +130,7 @@
         "id": "sofa2",
         "name": "Диван 2-местный",
         "unit": "шт.",
-        "price": 2200,
+        "price": 3500,
         "hours": 1.0,
         "max": 5
       },
@@ -138,7 +138,7 @@
         "id": "sofa3",
         "name": "Диван 3-местный",
         "unit": "шт.",
-        "price": 2900,
+        "price": 4500,
         "hours": 1.3,
         "max": 5
       },
@@ -146,7 +146,7 @@
         "id": "sofa_corner",
         "name": "Угловой диван",
         "unit": "шт.",
-        "price": 3900,
+        "price": 5500,
         "hours": 1.7,
         "max": 4
       },
@@ -154,7 +154,7 @@
         "id": "armchair",
         "name": "Кресло мягкое",
         "unit": "шт.",
-        "price": 950,
+        "price": 1200,
         "hours": 0.5,
         "max": 8
       },
@@ -162,7 +162,7 @@
         "id": "chair",
         "name": "Стул с мягкой обивкой",
         "unit": "шт.",
-        "price": 350,
+        "price": 450,
         "hours": 0.2,
         "max": 16
       },
@@ -170,7 +170,7 @@
         "id": "mattress1",
         "name": "Матрас 1-спальный (2 стороны)",
         "unit": "шт.",
-        "price": 1800,
+        "price": 2200,
         "hours": 0.8,
         "max": 5
       },
@@ -178,7 +178,7 @@
         "id": "mattress2",
         "name": "Матрас 2-спальный (2 стороны)",
         "unit": "шт.",
-        "price": 2800,
+        "price": 3200,
         "hours": 1.2,
         "max": 5
       },
@@ -186,7 +186,7 @@
         "id": "carpet",
         "name": "Ковёр / ковролин",
         "unit": "м²",
-        "price": 350,
+        "price": 400,
         "hours": 0.15,
         "max": 60
       }
@@ -222,5 +222,6 @@
       "name": "За город 15–30 км",
       "price": 1000
     }
-  ]
+  ],
+  "defaultMode": "cleaning"
 }

@@ -764,6 +764,9 @@
   async function boot() {
     try {
       CONFIG = await loadConfig();
+      if (CONFIG.defaultMode && ['cleaning', 'dry', 'combo'].includes(CONFIG.defaultMode)) {
+        state.mode = CONFIG.defaultMode;
+      }
       if (CONFIG.cleaning && CONFIG.cleaning.types && CONFIG.cleaning.types.length > 0) {
         const preferred = CONFIG.cleaning.types.find(t => t.id === 'general') || CONFIG.cleaning.types[0];
         state.cleaningTypeId = preferred.id;
