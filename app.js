@@ -90,6 +90,20 @@
     return Math.round(n).toString().replace(/\B(?=(\d{3})+(?!\d))/g, ' ') + ' ₽';
   }
 
+  function formatUnit(qty, unit) {
+    const abs = Math.abs(qty) % 100;
+    const last = abs % 10;
+    const forms = {
+      'створка': ['створка', 'створки', 'створок'],
+      'час': ['час', 'часа', 'часов']
+    };
+    if (!forms[unit]) return unit;
+    if (abs >= 11 && abs <= 19) return forms[unit][2];
+    if (last === 1) return forms[unit][0];
+    if (last >= 2 && last <= 4) return forms[unit][1];
+    return forms[unit][2];
+  }
+
   function roundTo50(n) {
     return Math.round(n / 50) * 50;
   }
@@ -418,7 +432,7 @@
           const sum = qty * c.price;
           cleaningSum += sum;
           totalHours += qty * (c.hours || 0.3);
-          lines.push({ label: `${c.name} (${qty} ${c.unit})`, price: sum });
+          lines.push({ label: `${c.name} (${qty} ${formatUnit(qty, c.unit)})`, price: sum });
         }
       });
 

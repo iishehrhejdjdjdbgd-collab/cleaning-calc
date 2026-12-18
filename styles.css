@@ -60,7 +60,6 @@ body.is-embed .demo-banner {
   display: flex;
   align-items: center;
   gap: 10px;
-  flex-wrap: wrap;
 }
 
 .demo-pill {
@@ -71,6 +70,7 @@ body.is-embed .demo-banner {
   letter-spacing: 0.06em;
   padding: 2px 8px;
   border-radius: 999px;
+  flex-shrink: 0;
 }
 
 /* Layout */
