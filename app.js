@@ -277,6 +277,10 @@
 
     const comboPct = CONFIG.comboDiscountPercent || 0;
     els.comboTabBadge.textContent = comboPct > 0 ? `Скидка −${comboPct}%` : 'Всё в одном выезде';
+    const bathRow = els.bathValue ? els.bathValue.closest('.inline-split') : null;
+    if (bathRow) {
+      bathRow.classList.toggle('hidden', !CONFIG.cleaning.extraBathroomPrice);
+    }
     els.extraBathHint.textContent = `1-й включён, каждый доп. +${formatRub(CONFIG.cleaning.extraBathroomPrice)}`;
     els.heavyDirtHint.textContent = `Требуется доп. химия и время (+${CONFIG.cleaning.heavyDirtPercent}%)`;
 
@@ -382,6 +386,7 @@
 
   function renderCleaningTypes() {
     els.cleaningTypesGrid.innerHTML = '';
+    els.cleaningTypesGrid.classList.toggle('is-4', CONFIG.cleaning.types.length === 4);
     CONFIG.cleaning.types.forEach(t => {
       const btn = document.createElement('button');
       btn.type = 'button';
@@ -391,7 +396,7 @@
           <span class="type-name">${t.name}</span>
           ${t.badge ? `<span class="type-badge">${t.badge}</span>` : ''}
         </div>
-        <div class="type-price">от ${t.pricePerSqm} ₽/м²</div>
+        <div class="type-price">${t.priceLabel || ('от ' + t.pricePerSqm + ' ₽/м²')}</div>
         <div class="type-desc">${t.desc}</div>
       `;
       btn.addEventListener('click', () => {
@@ -412,7 +417,11 @@
     const showFreq = state.cleaningTypeId === 'regular';
     els.frequencyBlock.classList.toggle('hidden', !showFreq);
     if (!showFreq) state.frequency = 'once';
+    const btnLabels = CONFIG.cleaning.frequencyButtonLabels;
     els.frequencyPills.querySelectorAll('.pill-btn').forEach(btn => {
+      if (btnLabels && btnLabels[btn.dataset.freq]) {
+        btn.textContent = btnLabels[btn.dataset.freq];
+      }
       btn.classList.toggle('active', btn.dataset.freq === state.frequency);
     });
   }
@@ -565,7 +574,13 @@
       const prop = CONFIG.cleaning.propertyMultipliers.find(p => p.id === state.propertyId) || CONFIG.cleaning.propertyMultipliers[0];
 
       const rawBase = state.area * cType.pricePerSqm * prop.multiplier;
-      const baseCost = roundTo50(Math.max(cType.minBase || 0, rawBase));
+      let baseCost;
+      if (Array.isArray(cType.tiers) && cType.tiers.length > 0 && state.propertyId === 'apartment') {
+        const tier = cType.tiers.find(tr => state.area <= tr.maxSqm);
+        baseCost = tier ? tier.price : roundTo50(state.area * cType.pricePerSqm);
+      } else {
+        baseCost = roundTo50(Math.max(cType.minBase || 0, rawBase));
+      }
       cleaningSum += baseCost;
       totalHours += Math.max(2.0, state.area * (cType.hoursPerSqm || 0.06) * prop.multiplier);
       lines.push({
@@ -607,8 +622,13 @@
       }
 
       if (state.cleaningTypeId === 'regular' && state.frequency !== 'once') {
-        const freqPct = state.frequency === 'weekly' ? 15 : 10;
-        const freqLabel = state.frequency === 'weekly' ? 'Регулярная (раз в неделю, −15%)' : 'Регулярная (раз в 2 недели, −10%)';
+        const freqCfg = (CONFIG.cleaning.frequencyDiscounts || { biweekly: 10, weekly: 15 });
+        const freqPct = state.frequency === 'weekly' ? (freqCfg.weekly || 15) : (freqCfg.biweekly || 10);
+        const freqLabels = CONFIG.cleaning.frequencyLabels || {
+          biweekly: `Регулярная (раз в 2 недели, −${freqPct}%)`,
+          weekly: `Регулярная (раз в неделю, −${freqPct}%)`
+        };
+        const freqLabel = state.frequency === 'weekly' ? freqLabels.weekly : freqLabels.biweekly;
         const disc = roundTo50(cleaningSum * (freqPct / 100));
         if (disc > 0) {
           cleaningSum -= disc;
@@ -656,8 +676,8 @@
       lines.push({ label: `Выезд: ${zone.name}`, price: zone.price });
     }
 
-    const minOrder = CONFIG.minOrder || 0;
-    const isMinApplied = subtotal > 0 && subtotal < minOrder;
+    const minOrder = (zone && zone.minOrder !== undefined) ? zone.minOrder : (CONFIG.minOrder || 0);
+    const isMinApplied = subtotal > 0 && subtotal < minOrder && !(state.mode === 'cleaning' && state.cleaningTypeId === 'regular' && CONFIG.cleaning.allowSubBelowMin);
     const effectiveTotal = isMinApplied ? minOrder : subtotal;
 
     const spreadPct = CONFIG.priceSpreadPercent || 0;
@@ -669,8 +689,8 @@
     }
 
     let teamSize = 1;
-    if (totalHours > 11) teamSize = 3;
-    else if (totalHours > 5.5) teamSize = 2;
+    if (totalHours > 10) teamSize = 3;
+    else if (totalHours >= 3.8) teamSize = 2;
 
     const wallHours = totalHours > 0 ? Math.max(1.5, totalHours / teamSize) : 0;
     const durLow = Math.round(wallHours * 2) / 2;

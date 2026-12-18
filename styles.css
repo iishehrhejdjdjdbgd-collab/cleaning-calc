@@ -401,6 +401,10 @@ body.radius-pill .mode-tab {
   gap: 10px;
 }
 
+.type-grid.is-4 {
+  grid-template-columns: repeat(2, 1fr);
+}
+
 .type-card {
   position: relative;
   appearance: none;
