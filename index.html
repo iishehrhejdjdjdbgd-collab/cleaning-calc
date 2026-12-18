@@ -18,7 +18,60 @@
     </div>
   </div>
 
-  <div class="page-wrap">
+  <!-- НАВИГАЦИЯ ДЛЯ ПОЛНОГО ЛЕНДИНГА (только layout: "landing") -->
+  <nav id="landingNav" class="landing-nav hidden">
+    <div class="landing-nav-inner">
+      <a href="#top" class="lnav-brand">
+        <span class="brand-mark lnav-mark" id="lnavMark"></span>
+        <span>
+          <strong id="lnavName">Клининг</strong>
+          <small id="lnavCity"></small>
+        </span>
+      </a>
+      <div class="lnav-links">
+        <a href="#calcAnchor">Калькулятор</a>
+        <a href="#stepsSection">Как работаем</a>
+        <a href="#faqSection">Вопросы</a>
+      </div>
+      <div class="lnav-right">
+        <a id="lnavPhone" class="lnav-phone" href="#"></a>
+        <a href="#calcAnchor" class="lnav-cta">Рассчитать цену</a>
+      </div>
+    </div>
+  </nav>
+
+  <!-- HERO-ЭКРАН ДЛЯ ПОЛНОГО ЛЕНДИНГА (только layout: "landing") -->
+  <section id="landingHero" class="landing-hero hidden">
+    <div class="hero-glow" aria-hidden="true"></div>
+    <div class="hero-inner">
+      <div class="hero-badge reveal">
+        <span class="promo-dot"></span>
+        <span id="heroBadgeText">Свободные окна до Нового года</span>
+      </div>
+      <h1 id="heroTitle" class="hero-title reveal">Профессиональная уборка и химчистка с гарантией результата</h1>
+      <p id="heroSub" class="hero-sub reveal">Приезжаем со своей профессиональной техникой и безопасной эко-химией. Оплата строго после приёмки работы — рассчитайте стоимость онлайн за 20 секунд.</p>
+      <div class="hero-actions reveal">
+        <a href="#calcAnchor" class="hero-btn-primary">Рассчитать стоимость ↓</a>
+        <a id="heroDirectBtn" href="#summaryCard" class="hero-btn-secondary" target="_blank" rel="noopener">Написать напрямую</a>
+      </div>
+      <div class="hero-trust reveal">
+        <div class="trust-card">
+          <div class="trust-num">0 ₽</div>
+          <div class="trust-label">Предоплата — расчёт только после проверки чистоты</div>
+        </div>
+        <div class="trust-card">
+          <div class="trust-num">100%</div>
+          <div class="trust-label">Своя проф. химия и оборудование (безопасно для детей и животных)</div>
+        </div>
+        <div class="trust-card">
+          <div class="trust-num">20 сек</div>
+          <div class="trust-label">Понятная вилка цены онлайн без навязчивых звонков</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <div class="page-wrap" id="calcAnchor">
     <header id="siteHeader" class="site-header">
       <div class="brand-row">
         <div class="brand-mark" id="brandMark"></div>
@@ -242,6 +295,72 @@
         </div>
       </aside>
     </main>
+
+    <!-- ДОПОЛНИТЕЛЬНЫЕ СЕКЦИИ ДЛЯ ПОЛНОГО ЛЕНДИНГА (только layout: "landing") -->
+    <section id="stepsSection" class="landing-section hidden">
+      <div class="ls-head reveal">
+        <span class="ls-kicker">Простой процесс</span>
+        <h2>Как проходит уборка и химчистка</h2>
+      </div>
+      <div class="steps-grid">
+        <div class="step-card reveal">
+          <div class="step-num">01</div>
+          <h3>Онлайн-расчёт за 20 сек</h3>
+          <p>Выбираете параметры в калькуляторе выше и отправляете готовый расчёт в удобный мессенджер.</p>
+        </div>
+        <div class="step-card reveal">
+          <div class="step-num">02</div>
+          <h3>Фиксация цены и времени</h3>
+          <p>Уточняем детали (при желании по фото), фиксируем итоговую стоимость и подбираем удобное окно.</p>
+        </div>
+        <div class="step-card reveal">
+          <div class="step-num">03</div>
+          <h3>Приезд со всем инвентарём</h3>
+          <p>Специалисты приезжают точно ко времени со своей техникой, стремянками и гипоаллергенной химией.</p>
+        </div>
+        <div class="step-card reveal">
+          <div class="step-num">04</div>
+          <h3>Приёмка и оплата</h3>
+          <p>Вы проверяете качество уборки по чек-листу и оплачиваете работу только после того, как всё устроит.</p>
+        </div>
+      </div>
+    </section>
+
+    <section id="faqSection" class="landing-section hidden">
+      <div class="ls-head reveal">
+        <span class="ls-kicker">Ответы на частые вопросы</span>
+        <h2>Что обычно спрашивают перед заказом</h2>
+      </div>
+      <div class="faq-list">
+        <details class="faq-item reveal" open>
+          <summary>Нужно ли мне покупать моющие средства и инвентарь?<svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><polyline points="6 9 12 15 18 9"/></svg></summary>
+          <p>Нет, мы привозим всё с собой: профессиональные пылесосы, парогенераторы, экстракторы для химчистки, салфетки из микрофибры и сертифицированные средства.</p>
+        </details>
+        <details class="faq-item reveal">
+          <summary>Безопасна ли химия для детей, аллергиков и животных?<svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><polyline points="6 9 12 15 18 9"/></svg></summary>
+          <p>Да, используем профессиональные биоразлагаемые составы без резкого запаха хлора, а при химчистке мебели полностью промываем обивку чистой водой до нейтрального pH.</p>
+        </details>
+        <details class="faq-item reveal">
+          <summary>Обязательно ли находиться дома во время уборки?<svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><polyline points="6 9 12 15 18 9"/></svg></summary>
+          <p>Не обязательно. Вы можете впустить бригаду, уехать по делам и вернуться к приемке — мы заранее позвоним за 40 минут до окончания работ.</p>
+        </details>
+        <details class="faq-item reveal">
+          <summary>Может ли цена измениться в процессе работы?<svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><polyline points="6 9 12 15 18 9"/></svg></summary>
+          <p>Нет. Точная стоимость согласовывается до начала работ и не меняется, если вы сами не решите добавить дополнительные услуги на месте.</p>
+        </details>
+      </div>
+    </section>
+
+    <footer id="landingFooter" class="landing-footer hidden">
+      <div class="lf-left">
+        <strong id="lfBrand">Клининг</strong>
+        <span id="lfMeta">Ежедневно с 08:00 до 22:00</span>
+      </div>
+      <div class="lf-right">
+        <a id="lfPhone" href="#" class="lf-phone"></a>
+        <a href="#calcAnchor" class="lf-top">К калькулятору ↑</a>
+      </div>
+    </footer>
   </div>
 
   <!-- МОБИЛЬНАЯ НИЖНЯЯ ПАНЕЛЬ -->

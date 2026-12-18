@@ -283,6 +283,89 @@
     els.btnWhatsapp.classList.toggle('hidden', !CONFIG.whatsapp);
     els.btnTelegram.classList.toggle('hidden', !CONFIG.telegram);
     els.btnVk.classList.toggle('hidden', !CONFIG.vk);
+
+    initLandingMode();
+  }
+
+  function initLandingMode() {
+    const isLanding = !isEmbed && (CONFIG.layout === 'landing' || params.get('landing') === '1');
+    document.body.classList.toggle('is-landing', isLanding);
+    const ids = ['landingNav', 'landingHero', 'stepsSection', 'faqSection', 'landingFooter'];
+    ids.forEach(id => {
+      const el = document.getElementById(id);
+      if (el) el.classList.toggle('hidden', !isLanding);
+    });
+    if (!isLanding) return;
+
+    const initials = getInitials(CONFIG.brandName);
+    const lnavMark = document.getElementById('lnavMark');
+    if (lnavMark) lnavMark.textContent = initials;
+    const lnavName = document.getElementById('lnavName');
+    if (lnavName) lnavName.textContent = CONFIG.brandName;
+    const lnavCity = document.getElementById('lnavCity');
+    if (lnavCity) lnavCity.textContent = CONFIG.city || '';
+
+    const cleanTel = (CONFIG.phone || '').replace(/[^\d+]/g, '');
+    ['lnavPhone', 'lfPhone'].forEach(id => {
+      const el = document.getElementById(id);
+      if (!el) return;
+      if (CONFIG.phone) {
+        el.textContent = CONFIG.phone;
+        el.href = `tel:${cleanTel}`;
+        el.classList.remove('hidden');
+      } else {
+        el.classList.add('hidden');
+      }
+    });
+
+    const heroBadgeText = document.getElementById('heroBadgeText');
+    if (heroBadgeText) heroBadgeText.textContent = CONFIG.promoText || 'Свободные окна — расчёт за 20 секунд';
+
+    const heroTitle = document.getElementById('heroTitle');
+    if (heroTitle) {
+      const cityPart = CONFIG.city ? ` в г. ${CONFIG.city}` : '';
+      heroTitle.textContent = `Профессиональная уборка и химчистка${cityPart} с гарантией`;
+    }
+
+    const heroDirectBtn = document.getElementById('heroDirectBtn');
+    if (heroDirectBtn) {
+      if (CONFIG.vk) {
+        const slug = CONFIG.vk.replace(/^https?:\/\/vk\.(com|ru)\//i, '').replace(/^@/, '');
+        heroDirectBtn.href = CONFIG.vk.startsWith('http') ? CONFIG.vk : `https://vk.me/${slug}`;
+        heroDirectBtn.textContent = 'Написать во ВКонтакте';
+      } else if (CONFIG.telegram) {
+        const tgPath = String(CONFIG.telegram).replace(/^@/, '');
+        heroDirectBtn.href = `https://t.me/${tgPath}`;
+        heroDirectBtn.textContent = 'Написать в Telegram';
+      } else if (CONFIG.whatsapp) {
+        heroDirectBtn.href = `https://wa.me/${String(CONFIG.whatsapp).replace(/\D/g, '')}`;
+        heroDirectBtn.textContent = 'Написать в WhatsApp';
+      } else {
+        heroDirectBtn.href = '#summaryCard';
+        heroDirectBtn.removeAttribute('target');
+      }
+    }
+
+    const lfBrand = document.getElementById('lfBrand');
+    if (lfBrand) lfBrand.textContent = `${CONFIG.brandName}${CONFIG.city ? ' · ' + CONFIG.city : ''}`;
+    const lfMeta = document.getElementById('lfMeta');
+    if (lfMeta) lfMeta.textContent = CONFIG.workHours || 'Ежедневно с 08:00 до 22:00';
+
+    // Scroll reveal observer
+    const revealEls = document.querySelectorAll('.reveal');
+    if ('IntersectionObserver' in window) {
+      const io = new IntersectionObserver((entries) => {
+        entries.forEach((entry, idx) => {
+          if (entry.isIntersecting) {
+            setTimeout(() => entry.target.classList.add('is-visible'), Math.min(idx * 70, 260));
+            io.unobserve(entry.target);
+          }
+        });
+      }, { threshold: 0.12 });
+      revealEls.forEach(el => io.observe(el));
+    } else {
+      revealEls.forEach(el => el.classList.add('is-visible'));
+    }
   }
 
   function renderIncludesList() {
