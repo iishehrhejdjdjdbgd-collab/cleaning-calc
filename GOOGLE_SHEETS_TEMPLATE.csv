@@ -1,0 +1,33 @@
+key,value,comment
+minOrder,3000,Минимальная сумма выезда (руб)
+priceSpreadPercent,8,Вилка цены в процентах (0 = без вилки)
+comboDiscountPercent,7,Скидка за Уборка + Химчистка (%)
+extraBathroomPrice,750,Доплата за дополнительный санузел
+heavyDirtPercent,18,Надбавка за сильные загрязнения (%)
+cleaning_regular_sqm,95,Поддерживающая уборка за м2
+cleaning_regular_min,2500,Минимальная база поддерживающей
+cleaning_general_sqm,175,Генеральная уборка за м2
+cleaning_general_min,4200,Минимальная база генеральной
+cleaning_post_repair_sqm,225,Уборка после ремонта за м2
+cleaning_post_repair_min,5500,Минимальная база после ремонта
+counter_windows,450,Мытьё окон (створка)
+counter_balcony,1200,Балкон / лоджия (шт.)
+counter_ironing,800,Глажка белья (час)
+addon_oven,850,Духовка внутри
+addon_fridge,850,Холодильник внутри
+addon_hood,750,Вытяжка и микроволновка
+addon_cabinets,1100,Кухонные шкафы внутри
+addon_chandelier,650,Люстры / светильники
+dry_sofa2,2200,Диван 2-местный
+dry_sofa3,2900,Диван 3-местный
+dry_sofa_corner,3900,Угловой диван
+dry_armchair,950,Кресло мягкое
+dry_chair,350,Стул с мягкой обивкой
+dry_mattress1,1800,Матрас 1-спальный
+dry_mattress2,2800,Матрас 2-спальный
+dry_carpet,350,Ковёр за м2
+dry_addon_stains,700,Сложные пятна / запах
+dry_addon_antibac,500,Антибактериальная обработка
+zone_city,0,Выезд в черте города
+zone_suburb,500,Пригород до 15 км
+zone_far,1000,За город 15-30 км

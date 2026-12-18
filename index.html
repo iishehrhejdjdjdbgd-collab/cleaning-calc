@@ -1,0 +1,229 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Калькулятор стоимости уборки и химчистки</title>
+  <meta name="description" content="Быстрый онлайн-расчёт стоимости уборки квартиры и химчистки мебели за 20 секунд." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div id="demoBanner" class="demo-banner hidden">
+    <div class="demo-banner-inner">
+      <span class="demo-pill">ДЕМО</span>
+      <span id="demoBannerText">Персональный пример калькулятора. В готовой версии эта плашка убирается, подключается панель смены цен и встраивание на ваш сайт.</span>
+    </div>
+  </div>
+
+  <div class="page-wrap">
+    <header id="siteHeader" class="site-header">
+      <div class="brand-row">
+        <div class="brand-mark" id="brandMark">ЧП</div>
+        <div class="brand-info">
+          <div class="brand-top">
+            <h1 id="brandName">Калькулятор клининга</h1>
+            <span id="cityBadge" class="city-badge">Москва</span>
+          </div>
+          <p id="brandTagline" class="brand-tagline">Уборка квартир и химчистка мебели</p>
+        </div>
+        <div class="header-contacts">
+          <a id="headerPhone" class="header-phone" href="tel:+79991234567">+7 (999) 123-45-67</a>
+          <span id="workHours" class="work-hours">Ежедневно с 08:00 до 22:00</span>
+        </div>
+      </div>
+
+      <div id="promoStrip" class="promo-strip">
+        <span class="promo-dot"></span>
+        <span id="promoText">Свободные окна до Нового года — расчёт за 20 секунд</span>
+      </div>
+    </header>
+
+    <main class="calc-layout">
+      <section class="calc-controls">
+        <!-- Режим калькулятора -->
+        <div class="card">
+          <div class="section-label">1. Что нужно рассчитать?</div>
+          <div class="mode-tabs" role="tablist">
+            <button type="button" class="mode-tab active" data-mode="cleaning">
+              <span class="mode-title">Уборка</span>
+              <span class="mode-sub">Квартира, дом, офис</span>
+            </button>
+            <button type="button" class="mode-tab" data-mode="dry">
+              <span class="mode-title">Химчистка</span>
+              <span class="mode-sub">Диваны, матрасы, ковры</span>
+            </button>
+            <button type="button" class="mode-tab" data-mode="combo">
+              <span class="mode-title">Уборка + Химчистка</span>
+              <span class="mode-sub" id="comboTabBadge">Скидка −7%</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- БЛОК УБОРКИ -->
+        <div id="cleaningSection" class="stack">
+          <div class="card">
+            <div class="section-label">2. Тип уборки и объект</div>
+            <div id="cleaningTypesGrid" class="type-grid"></div>
+
+            <div class="sub-block">
+              <div class="field-label">Тип помещения</div>
+              <div id="propertyPills" class="pill-group"></div>
+            </div>
+
+            <div class="sub-block">
+              <div class="area-head">
+                <label for="areaInput" class="field-label">Площадь помещения</label>
+                <div class="area-input-wrap">
+                  <input type="number" id="areaInput" min="15" max="350" value="50" inputmode="numeric" />
+                  <span>м²</span>
+                </div>
+              </div>
+              <input type="range" id="areaSlider" min="15" max="200" step="1" value="50" class="range-slider" />
+              <div class="quick-chips">
+                <button type="button" class="chip" data-area="35">35 м² (1-к)</button>
+                <button type="button" class="chip active" data-area="50">50 м² (2-к)</button>
+                <button type="button" class="chip" data-area="75">75 м² (3-к)</button>
+                <button type="button" class="chip" data-area="110">110 м² (дом)</button>
+              </div>
+            </div>
+
+            <div class="sub-block inline-split">
+              <div>
+                <div class="field-label">Санузлы</div>
+                <div class="field-hint" id="extraBathHint">1-й включён, каждый доп. +750 ₽</div>
+              </div>
+              <div class="stepper" data-stepper="bathrooms">
+                <button type="button" class="step-btn" id="bathMinus" aria-label="Уменьшить">−</button>
+                <span id="bathValue" class="step-val">1</span>
+                <button type="button" class="step-btn" id="bathPlus" aria-label="Увеличить">+</button>
+              </div>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="section-label">3. Дополнительные опции уборки</div>
+            <div id="cleaningCountersList" class="counter-list"></div>
+
+            <div class="divider"></div>
+
+            <div id="cleaningAddonsGrid" class="addon-grid"></div>
+
+            <label class="heavy-toggle">
+              <input type="checkbox" id="heavyDirtCheck" />
+              <span class="heavy-box"></span>
+              <span class="heavy-text">
+                <strong>Сильные загрязнения / животные</strong>
+                <span id="heavyDirtHint">Требуется доп. химия и время (+18%)</span>
+              </span>
+            </label>
+          </div>
+        </div>
+
+        <!-- БЛОК ХИМЧИСТКИ -->
+        <div id="drySection" class="stack hidden">
+          <div class="card">
+            <div class="section-label" id="dryStepLabel">2. Выберите мебель и ковры</div>
+            <div id="dryItemsList" class="counter-list"></div>
+
+            <div class="divider"></div>
+
+            <div class="field-label">Дополнительно для химчистки</div>
+            <div id="dryAddonsGrid" class="addon-grid"></div>
+          </div>
+        </div>
+
+        <!-- ВЫЕЗД И ДАТА -->
+        <div class="card">
+          <div class="section-label" id="logisticsStepLabel">4. Выезд и желаемая дата</div>
+
+          <div class="field-label">Район выезда</div>
+          <div id="zonesPills" class="pill-group"></div>
+
+          <div class="sub-block date-row">
+            <div class="field-col">
+              <label for="timingSelect" class="field-label">Когда удобно?</label>
+              <select id="timingSelect" class="text-input">
+                <option value="Ближайшее свободное окно">Ближайшее свободное окно</option>
+                <option value="До Нового года">До Нового года</option>
+                <option value="В выходные">В ближайшие выходные</option>
+                <option value="На конкретную дату">Выбрать конкретную дату</option>
+              </select>
+            </div>
+            <div class="field-col hidden" id="customDateCol">
+              <label for="customDateInput" class="field-label">Дата</label>
+              <input type="date" id="customDateInput" class="text-input" />
+            </div>
+          </div>
+
+          <div class="sub-block">
+            <label for="commentInput" class="field-label">Район или комментарий (необязательно)</label>
+            <input type="text" id="commentInput" class="text-input" placeholder="Например: ЖК Солнечный, нужна уборка в субботу утром" maxlength="180" />
+            <p class="photo-hint">При необходимости фото объекта или пятен можно прикрепить прямо в чате после нажатия кнопки отправки.</p>
+          </div>
+        </div>
+      </section>
+
+      <!-- ПРАВАЯ КОЛОНКА: ИТОГО И ОТПРАВКА -->
+      <aside class="summary-col">
+        <div class="summary-card" id="summaryCard">
+          <div class="summary-top">
+            <div class="summary-kicker">Предварительная стоимость</div>
+            <div class="price-range" id="priceRange">4 500 – 5 200 ₽</div>
+            <div class="meta-pills">
+              <span class="meta-pill" id="durationBadge">~3,5–4 ч</span>
+              <span class="meta-pill" id="teamBadge">1–2 специалиста</span>
+            </div>
+          </div>
+
+          <div id="minOrderNote" class="min-order-note hidden"></div>
+          <div id="comboSavedNote" class="combo-note hidden"></div>
+
+          <div class="receipt-wrap">
+            <div class="receipt-title">Детализация расчёта</div>
+            <ul id="receiptList" class="receipt-list"></ul>
+          </div>
+
+          <div class="disclaimer">
+            Предварительный расчёт. Точная стоимость зависит от степени загрязнения и фиксируется до начала работ.
+          </div>
+
+          <div class="cta-stack">
+            <a id="btnWhatsapp" class="btn btn-whatsapp" href="#" target="_blank" rel="noopener">
+              <span class="btn-icon">💬</span>
+              <span>Отправить расчёт в WhatsApp</span>
+            </a>
+            <a id="btnTelegram" class="btn btn-telegram" href="#" target="_blank" rel="noopener">
+              <span class="btn-icon">✈️</span>
+              <span>Отправить расчёт в Telegram</span>
+            </a>
+            <button id="btnVk" type="button" class="btn btn-vk hidden">
+              <span class="btn-icon">VK</span>
+              <span>Отправить во ВКонтакте</span>
+            </button>
+            <button id="btnCopy" type="button" class="btn btn-secondary">
+              <span class="btn-icon">📋</span>
+              <span>Скопировать расчёт (для Авито / чата)</span>
+            </button>
+          </div>
+        </div>
+      </aside>
+    </main>
+  </div>
+
+  <!-- МОБИЛЬНАЯ НИЖНЯЯ ПАНЕЛЬ -->
+  <div id="mobileBar" class="mobile-bar">
+    <div class="mobile-bar-info">
+      <div class="mobile-bar-label">Предварительно</div>
+      <div class="mobile-bar-price" id="mobilePrice">4 500 – 5 200 ₽</div>
+    </div>
+    <button type="button" id="mobileScrollBtn" class="mobile-bar-btn">Отправить заявку ↓</button>
+  </div>
+
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+  <script src="app.js"></script>
+</body>
+</html>

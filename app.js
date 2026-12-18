@@ -1,0 +1,785 @@
+(function () {
+  'use strict';
+
+  const params = new URLSearchParams(window.location.search);
+  const clientSlug = (params.get('c') || '').trim().replace(/[^a-zA-Z0-9_-]/g, '');
+  const isEmbed = params.get('embed') === '1';
+
+  if (isEmbed) {
+    document.body.classList.add('is-embed');
+  }
+
+  let CONFIG = null;
+
+  const state = {
+    mode: 'cleaning', // cleaning | dry | combo
+    cleaningTypeId: 'general',
+    propertyId: 'apartment',
+    area: 50,
+    bathrooms: 1,
+    heavyDirt: false,
+    cleaningCounters: {},
+    cleaningAddons: new Set(),
+    dryItems: {},
+    dryAddons: new Set(),
+    zoneId: 'city',
+    timing: 'Ближайшее свободное окно',
+    customDate: '',
+    comment: ''
+  };
+
+  const els = {
+    demoBanner: document.getElementById('demoBanner'),
+    demoBannerText: document.getElementById('demoBannerText'),
+    brandMark: document.getElementById('brandMark'),
+    brandName: document.getElementById('brandName'),
+    cityBadge: document.getElementById('cityBadge'),
+    brandTagline: document.getElementById('brandTagline'),
+    headerPhone: document.getElementById('headerPhone'),
+    workHours: document.getElementById('workHours'),
+    promoStrip: document.getElementById('promoStrip'),
+    promoText: document.getElementById('promoText'),
+    comboTabBadge: document.getElementById('comboTabBadge'),
+
+    cleaningSection: document.getElementById('cleaningSection'),
+    drySection: document.getElementById('drySection'),
+    dryStepLabel: document.getElementById('dryStepLabel'),
+    logisticsStepLabel: document.getElementById('logisticsStepLabel'),
+
+    cleaningTypesGrid: document.getElementById('cleaningTypesGrid'),
+    propertyPills: document.getElementById('propertyPills'),
+    areaInput: document.getElementById('areaInput'),
+    areaSlider: document.getElementById('areaSlider'),
+    extraBathHint: document.getElementById('extraBathHint'),
+    bathMinus: document.getElementById('bathMinus'),
+    bathPlus: document.getElementById('bathPlus'),
+    bathValue: document.getElementById('bathValue'),
+    cleaningCountersList: document.getElementById('cleaningCountersList'),
+    cleaningAddonsGrid: document.getElementById('cleaningAddonsGrid'),
+    heavyDirtCheck: document.getElementById('heavyDirtCheck'),
+    heavyDirtHint: document.getElementById('heavyDirtHint'),
+
+    dryItemsList: document.getElementById('dryItemsList'),
+    dryAddonsGrid: document.getElementById('dryAddonsGrid'),
+
+    zonesPills: document.getElementById('zonesPills'),
+    timingSelect: document.getElementById('timingSelect'),
+    customDateCol: document.getElementById('customDateCol'),
+    customDateInput: document.getElementById('customDateInput'),
+    commentInput: document.getElementById('commentInput'),
+
+    summaryCard: document.getElementById('summaryCard'),
+    priceRange: document.getElementById('priceRange'),
+    durationBadge: document.getElementById('durationBadge'),
+    teamBadge: document.getElementById('teamBadge'),
+    minOrderNote: document.getElementById('minOrderNote'),
+    comboSavedNote: document.getElementById('comboSavedNote'),
+    receiptList: document.getElementById('receiptList'),
+
+    btnWhatsapp: document.getElementById('btnWhatsapp'),
+    btnTelegram: document.getElementById('btnTelegram'),
+    btnVk: document.getElementById('btnVk'),
+    btnCopy: document.getElementById('btnCopy'),
+
+    mobilePrice: document.getElementById('mobilePrice'),
+    mobileScrollBtn: document.getElementById('mobileScrollBtn'),
+    toast: document.getElementById('toast')
+  };
+
+  function formatRub(n) {
+    return Math.round(n).toString().replace(/\B(?=(\d{3})+(?!\d))/g, ' ') + ' ₽';
+  }
+
+  function roundTo50(n) {
+    return Math.round(n / 50) * 50;
+  }
+
+  function showToast(text) {
+    els.toast.textContent = text;
+    els.toast.classList.add('show');
+    clearTimeout(showToast._t);
+    showToast._t = setTimeout(() => els.toast.classList.remove('show'), 2600);
+  }
+
+  function hexToRgb(hex) {
+    const clean = (hex || '#0d9488').replace('#', '');
+    const full = clean.length === 3 ? clean.split('').map(c => c + c).join('') : clean;
+    const num = parseInt(full, 16);
+    if (Number.isNaN(num)) return { r: 13, g: 148, b: 136 };
+    return { r: (num >> 16) & 255, g: (num >> 8) & 255, b: num & 255 };
+  }
+
+  function applyBrandColor(hex) {
+    if (!hex) return;
+    const { r, g, b } = hexToRgb(hex);
+    const dark = `rgb(${Math.max(0, Math.round(r * 0.8))}, ${Math.max(0, Math.round(g * 0.8))}, ${Math.max(0, Math.round(b * 0.8))})`;
+    const soft = `rgba(${r}, ${g}, ${b}, 0.08)`;
+    const border = `rgba(${r}, ${g}, ${b}, 0.28)`;
+    document.documentElement.style.setProperty('--brand', hex);
+    document.documentElement.style.setProperty('--brand-dark', dark);
+    document.documentElement.style.setProperty('--brand-soft', soft);
+    document.documentElement.style.setProperty('--brand-border', border);
+  }
+
+  function getInitials(name) {
+    const words = (name || 'КЛ').replace(/[^А-Яа-яA-Za-z0-9\s]/g, '').trim().split(/\s+/).filter(Boolean);
+    if (words.length >= 2) return (words[0][0] + words[1][0]).toUpperCase();
+    return (words[0] || 'КЛ').slice(0, 2).toUpperCase();
+  }
+
+  // Optional live price overrides from published Google Sheet CSV (key,value)
+  async function applyGoogleSheetPrices(cfg) {
+    if (!cfg.googleSheetCsvUrl) return cfg;
+    try {
+      const resp = await fetch(cfg.googleSheetCsvUrl, { cache: 'no-store' });
+      if (!resp.ok) return cfg;
+      const csv = await resp.text();
+      const map = {};
+      csv.split(/\r?\n/).forEach(line => {
+        const parts = line.split(',');
+        if (parts.length < 2) return;
+        const key = parts[0].trim().replace(/^"|"$/g, '');
+        const val = parseFloat(parts[1].trim().replace(/^"|"$/g, '').replace(/\s/g, ''));
+        if (key && !Number.isNaN(val)) map[key] = val;
+      });
+
+      if (map.minOrder !== undefined) cfg.minOrder = map.minOrder;
+      if (map.priceSpreadPercent !== undefined) cfg.priceSpreadPercent = map.priceSpreadPercent;
+      if (map.comboDiscountPercent !== undefined) cfg.comboDiscountPercent = map.comboDiscountPercent;
+      if (map.extraBathroomPrice !== undefined) cfg.cleaning.extraBathroomPrice = map.extraBathroomPrice;
+      if (map.heavyDirtPercent !== undefined) cfg.cleaning.heavyDirtPercent = map.heavyDirtPercent;
+
+      cfg.cleaning.types.forEach(t => {
+        if (map[`cleaning_${t.id}_sqm`] !== undefined) t.pricePerSqm = map[`cleaning_${t.id}_sqm`];
+        if (map[`cleaning_${t.id}_min`] !== undefined) t.minBase = map[`cleaning_${t.id}_min`];
+      });
+      cfg.cleaning.counters.forEach(c => {
+        if (map[`counter_${c.id}`] !== undefined) c.price = map[`counter_${c.id}`];
+      });
+      cfg.cleaning.addons.forEach(a => {
+        if (map[`addon_${a.id}`] !== undefined) a.price = map[`addon_${a.id}`];
+      });
+      cfg.dryCleaning.items.forEach(d => {
+        if (map[`dry_${d.id}`] !== undefined) d.price = map[`dry_${d.id}`];
+      });
+      cfg.dryCleaning.addons.forEach(a => {
+        if (map[`dry_addon_${a.id}`] !== undefined) a.price = map[`dry_addon_${a.id}`];
+      });
+      cfg.zones.forEach(z => {
+        if (map[`zone_${z.id}`] !== undefined) z.price = map[`zone_${z.id}`];
+      });
+    } catch (e) {
+      // Silent fallback to config.json if sheet is unreachable
+    }
+    return cfg;
+  }
+
+  async function loadConfig() {
+    const candidates = clientSlug ? [`clients/${clientSlug}.json`, 'config.json'] : ['config.json'];
+    for (const url of candidates) {
+      try {
+        const res = await fetch(url + '?v=' + Date.now());
+        if (res.ok) {
+          const data = await res.json();
+          return await applyGoogleSheetPrices(data);
+        }
+      } catch (err) {
+        // try next
+      }
+    }
+    throw new Error('Не удалось загрузить конфигурацию калькулятора.');
+  }
+
+  function initHeader() {
+    document.title = `${CONFIG.brandName} — калькулятор уборки и химчистки`;
+    applyBrandColor(CONFIG.accentColor);
+
+    if (CONFIG.isDemo && !isEmbed) {
+      els.demoBanner.classList.remove('hidden');
+      els.demoBannerText.textContent = `Персональное демо для «${CONFIG.brandName}» (${CONFIG.city}). В боевой версии эта плашка убирается, подключается панель смены цен и встраивание на сайт.`;
+    } else {
+      els.demoBanner.classList.add('hidden');
+    }
+
+    els.brandMark.textContent = getInitials(CONFIG.brandName);
+    els.brandName.textContent = CONFIG.brandName;
+    els.cityBadge.textContent = CONFIG.city || '';
+    els.cityBadge.classList.toggle('hidden', !CONFIG.city);
+    els.brandTagline.textContent = CONFIG.tagline || 'Уборка и химчистка мебели';
+
+    if (CONFIG.phone) {
+      const cleanTel = CONFIG.phone.replace(/[^\d+]/g, '');
+      els.headerPhone.textContent = CONFIG.phone;
+      els.headerPhone.href = `tel:${cleanTel}`;
+      els.headerPhone.classList.remove('hidden');
+    } else {
+      els.headerPhone.classList.add('hidden');
+    }
+
+    els.workHours.textContent = CONFIG.workHours || '';
+
+    if (CONFIG.promoText) {
+      els.promoText.textContent = CONFIG.promoText;
+      els.promoStrip.classList.remove('hidden');
+    } else {
+      els.promoStrip.classList.add('hidden');
+    }
+
+    const comboPct = CONFIG.comboDiscountPercent || 0;
+    els.comboTabBadge.textContent = comboPct > 0 ? `Скидка −${comboPct}%` : 'Всё в одном выезде';
+    els.extraBathHint.textContent = `1-й включён, каждый доп. +${formatRub(CONFIG.cleaning.extraBathroomPrice)}`;
+    els.heavyDirtHint.textContent = `Требуется доп. химия и время (+${CONFIG.cleaning.heavyDirtPercent}%)`;
+
+    // Visibility of CTA buttons based on configured channels
+    els.btnWhatsapp.classList.toggle('hidden', !CONFIG.whatsapp);
+    els.btnTelegram.classList.toggle('hidden', !CONFIG.telegram);
+    els.btnVk.classList.toggle('hidden', !CONFIG.vk);
+  }
+
+  function renderCleaningTypes() {
+    els.cleaningTypesGrid.innerHTML = '';
+    CONFIG.cleaning.types.forEach(t => {
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'type-card' + (state.cleaningTypeId === t.id ? ' active' : '');
+      btn.innerHTML = `
+        <div class="type-head">
+          <span class="type-name">${t.name}</span>
+          ${t.badge ? `<span class="type-badge">${t.badge}</span>` : ''}
+        </div>
+        <div class="type-price">от ${t.pricePerSqm} ₽/м²</div>
+        <div class="type-desc">${t.desc}</div>
+      `;
+      btn.addEventListener('click', () => {
+        state.cleaningTypeId = t.id;
+        renderCleaningTypes();
+        updateAll();
+      });
+      els.cleaningTypesGrid.appendChild(btn);
+    });
+  }
+
+  function renderPropertyPills() {
+    els.propertyPills.innerHTML = '';
+    CONFIG.cleaning.propertyMultipliers.forEach(p => {
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'pill-btn' + (state.propertyId === p.id ? ' active' : '');
+      btn.textContent = p.name;
+      btn.addEventListener('click', () => {
+        state.propertyId = p.id;
+        renderPropertyPills();
+        updateAll();
+      });
+      els.propertyPills.appendChild(btn);
+    });
+  }
+
+  function renderCounterList(container, items, stateMap) {
+    container.innerHTML = '';
+    items.forEach(item => {
+      const qty = stateMap[item.id] || 0;
+      const row = document.createElement('div');
+      row.className = 'counter-row' + (qty > 0 ? ' has-qty' : '');
+      row.innerHTML = `
+        <div>
+          <div class="counter-name">${item.name}</div>
+          <div class="counter-price">${formatRub(item.price)} / ${item.unit}</div>
+        </div>
+        <div class="stepper">
+          <button type="button" class="step-btn" data-act="minus" aria-label="Уменьшить">−</button>
+          <span class="step-val">${qty}</span>
+          <button type="button" class="step-btn" data-act="plus" aria-label="Увеличить">+</button>
+        </div>
+      `;
+      row.querySelector('[data-act="minus"]').addEventListener('click', () => {
+        if ((stateMap[item.id] || 0) > 0) {
+          stateMap[item.id] = (stateMap[item.id] || 0) - 1;
+          renderCounterList(container, items, stateMap);
+          updateAll();
+        }
+      });
+      row.querySelector('[data-act="plus"]').addEventListener('click', () => {
+        const max = item.max || 20;
+        if ((stateMap[item.id] || 0) < max) {
+          stateMap[item.id] = (stateMap[item.id] || 0) + 1;
+          renderCounterList(container, items, stateMap);
+          updateAll();
+        }
+      });
+      container.appendChild(row);
+    });
+  }
+
+  function renderAddonGrid(container, addons, stateSet) {
+    container.innerHTML = '';
+    addons.forEach(addon => {
+      const checked = stateSet.has(addon.id);
+      const label = document.createElement('label');
+      label.className = 'addon-card' + (checked ? ' active' : '');
+      label.innerHTML = `
+        <input type="checkbox" ${checked ? 'checked' : ''} />
+        <span class="addon-info">
+          <span class="addon-name">${addon.name}</span>
+          <span class="addon-price">+${formatRub(addon.price)}</span>
+        </span>
+      `;
+      label.querySelector('input').addEventListener('change', (e) => {
+        if (e.target.checked) stateSet.add(addon.id);
+        else stateSet.delete(addon.id);
+        renderAddonGrid(container, addons, stateSet);
+        updateAll();
+      });
+      container.appendChild(label);
+    });
+  }
+
+  function renderZones() {
+    els.zonesPills.innerHTML = '';
+    CONFIG.zones.forEach(z => {
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'pill-btn' + (state.zoneId === z.id ? ' active' : '');
+      btn.textContent = z.price > 0 ? `${z.name} (+${formatRub(z.price)})` : z.name;
+      btn.addEventListener('click', () => {
+        state.zoneId = z.id;
+        renderZones();
+        updateAll();
+      });
+      els.zonesPills.appendChild(btn);
+    });
+  }
+
+  function syncModeUI() {
+    document.querySelectorAll('.mode-tab').forEach(btn => {
+      btn.classList.toggle('active', btn.dataset.mode === state.mode);
+    });
+
+    const showCleaning = state.mode === 'cleaning' || state.mode === 'combo';
+    const showDry = state.mode === 'dry' || state.mode === 'combo';
+
+    els.cleaningSection.classList.toggle('hidden', !showCleaning);
+    els.drySection.classList.toggle('hidden', !showDry);
+
+    if (state.mode === 'dry') {
+      els.dryStepLabel.textContent = '2. Выберите мебель и ковры';
+      els.logisticsStepLabel.textContent = '3. Выезд и желаемая дата';
+    } else if (state.mode === 'combo') {
+      els.dryStepLabel.textContent = '4. Мебель и ковры для химчистки';
+      els.logisticsStepLabel.textContent = '5. Выезд и желаемая дата';
+    } else {
+      els.logisticsStepLabel.textContent = '4. Выезд и желаемая дата';
+    }
+
+    // Ensure at least one dry-cleaning item is pre-selected when entering dry/combo empty
+    if (showDry) {
+      const totalDryQty = Object.values(state.dryItems).reduce((a, b) => a + b, 0);
+      if (totalDryQty === 0 && CONFIG.dryCleaning.items.length > 0) {
+        const defaultItem = CONFIG.dryCleaning.items.find(i => i.id === 'sofa3') || CONFIG.dryCleaning.items[0];
+        state.dryItems[defaultItem.id] = 1;
+        renderCounterList(els.dryItemsList, CONFIG.dryCleaning.items, state.dryItems);
+      }
+    }
+  }
+
+  function calculate() {
+    const lines = [];
+    let cleaningSum = 0;
+    let drySum = 0;
+    let totalHours = 0;
+
+    const includeCleaning = state.mode === 'cleaning' || state.mode === 'combo';
+    const includeDry = state.mode === 'dry' || state.mode === 'combo';
+
+    if (includeCleaning) {
+      const cType = CONFIG.cleaning.types.find(t => t.id === state.cleaningTypeId) || CONFIG.cleaning.types[0];
+      const prop = CONFIG.cleaning.propertyMultipliers.find(p => p.id === state.propertyId) || CONFIG.cleaning.propertyMultipliers[0];
+
+      const rawBase = state.area * cType.pricePerSqm * prop.multiplier;
+      const baseCost = roundTo50(Math.max(cType.minBase || 0, rawBase));
+      cleaningSum += baseCost;
+      totalHours += Math.max(2.0, state.area * (cType.hoursPerSqm || 0.06) * prop.multiplier);
+      lines.push({
+        label: `${cType.name} (${prop.name.toLowerCase()}, ${state.area} м²)`,
+        price: baseCost
+      });
+
+      if (state.bathrooms > 1) {
+        const extraCount = state.bathrooms - 1;
+        const bathCost = extraCount * CONFIG.cleaning.extraBathroomPrice;
+        cleaningSum += bathCost;
+        totalHours += extraCount * 0.5;
+        lines.push({ label: `Доп. санузел × ${extraCount}`, price: bathCost });
+      }
+
+      CONFIG.cleaning.counters.forEach(c => {
+        const qty = state.cleaningCounters[c.id] || 0;
+        if (qty > 0) {
+          const sum = qty * c.price;
+          cleaningSum += sum;
+          totalHours += qty * (c.hours || 0.3);
+          lines.push({ label: `${c.name} (${qty} ${c.unit})`, price: sum });
+        }
+      });
+
+      CONFIG.cleaning.addons.forEach(a => {
+        if (state.cleaningAddons.has(a.id)) {
+          cleaningSum += a.price;
+          totalHours += a.hours || 0.5;
+          lines.push({ label: a.name, price: a.price });
+        }
+      });
+
+      if (state.heavyDirt && CONFIG.cleaning.heavyDirtPercent > 0) {
+        const extra = roundTo50(cleaningSum * (CONFIG.cleaning.heavyDirtPercent / 100));
+        cleaningSum += extra;
+        totalHours *= 1.2;
+        lines.push({ label: `Сложные загрязнения (+${CONFIG.cleaning.heavyDirtPercent}%)`, price: extra });
+      }
+    }
+
+    if (includeDry) {
+      CONFIG.dryCleaning.items.forEach(item => {
+        const qty = state.dryItems[item.id] || 0;
+        if (qty > 0) {
+          const sum = qty * item.price;
+          drySum += sum;
+          totalHours += qty * (item.hours || 0.8);
+          lines.push({ label: `Химчистка: ${item.name} (${qty} ${item.unit})`, price: sum });
+        }
+      });
+
+      CONFIG.dryCleaning.addons.forEach(a => {
+        if (state.dryAddons.has(a.id)) {
+          drySum += a.price;
+          totalHours += a.hours || 0.3;
+          lines.push({ label: a.name, price: a.price });
+        }
+      });
+    }
+
+    let subtotal = cleaningSum + drySum;
+    let comboSaved = 0;
+
+    if (state.mode === 'combo' && cleaningSum > 0 && drySum > 0 && CONFIG.comboDiscountPercent > 0) {
+      comboSaved = roundTo50(subtotal * (CONFIG.comboDiscountPercent / 100));
+      subtotal -= comboSaved;
+      lines.push({
+        label: `Скидка за комбо (−${CONFIG.comboDiscountPercent}%)`,
+        price: -comboSaved,
+        isDiscount: true
+      });
+    }
+
+    const zone = CONFIG.zones.find(z => z.id === state.zoneId) || CONFIG.zones[0];
+    if (zone && zone.price > 0) {
+      subtotal += zone.price;
+      lines.push({ label: `Выезд: ${zone.name}`, price: zone.price });
+    }
+
+    const minOrder = CONFIG.minOrder || 0;
+    const isMinApplied = subtotal > 0 && subtotal < minOrder;
+    const effectiveTotal = isMinApplied ? minOrder : subtotal;
+
+    const spreadPct = CONFIG.priceSpreadPercent || 0;
+    let minPrice = effectiveTotal;
+    let maxPrice = effectiveTotal;
+    if (effectiveTotal > 0 && spreadPct > 0) {
+      minPrice = effectiveTotal;
+      maxPrice = roundTo50(effectiveTotal * (1 + spreadPct / 100));
+    }
+
+    // Team size & duration calculation
+    let teamSize = 1;
+    if (totalHours > 11) teamSize = 3;
+    else if (totalHours > 5.5) teamSize = 2;
+
+    const wallHours = totalHours > 0 ? Math.max(1.5, totalHours / teamSize) : 0;
+    const durLow = Math.round(wallHours * 2) / 2;
+    const durHigh = durLow + 0.5;
+
+    return {
+      lines,
+      subtotal,
+      effectiveTotal,
+      minPrice,
+      maxPrice,
+      isMinApplied,
+      minOrder,
+      comboSaved,
+      teamSize,
+      durLow,
+      durHigh,
+      zone
+    };
+  }
+
+  function buildMessageText(calc) {
+    const modeNames = {
+      cleaning: 'Уборка помещения',
+      dry: 'Химчистка мебели / ковров',
+      combo: 'Уборка + Химчистка'
+    };
+
+    const timingText = state.timing === 'На конкретную дату' && state.customDate
+      ? `На дату: ${state.customDate.split('-').reverse().join('.')}`
+      : state.timing;
+
+    const priceText = calc.effectiveTotal === 0
+      ? 'не выбраны позиции'
+      : (calc.maxPrice > calc.minPrice
+        ? `${formatRub(calc.minPrice)} – ${formatRub(calc.maxPrice)}`
+        : formatRub(calc.minPrice));
+
+    const msgLines = [
+      `Здравствуйте! Расчёт с калькулятора «${CONFIG.brandName}»:`,
+      `• Услуга: ${modeNames[state.mode]}`,
+      ...calc.lines.map(l => `• ${l.label}: ${l.price < 0 ? '−' + formatRub(-l.price) : formatRub(l.price)}`),
+      `• Ориентировочно: ${priceText}${calc.isMinApplied ? ' (минимальный выезд)' : ''}`,
+      `• Желаемое время: ${timingText}`
+    ];
+
+    if (state.comment.trim()) {
+      msgLines.push(`• Комментарий: ${state.comment.trim()}`);
+    }
+
+    msgLines.push('Подскажите, пожалуйста, какие есть свободные окна?');
+    return msgLines.join('\n');
+  }
+
+  function postEmbedHeight() {
+    if (!isEmbed || !window.parent || window.parent === window) return;
+    const height = document.documentElement.scrollHeight;
+    window.parent.postMessage({ type: 'cleaning-calc-height', height }, '*');
+  }
+
+  function updateAll() {
+    const calc = calculate();
+
+    // Price display
+    let priceStr = 'Выберите услуги';
+    if (calc.effectiveTotal > 0) {
+      priceStr = calc.maxPrice > calc.minPrice
+        ? `${formatRub(calc.minPrice)} – ${formatRub(calc.maxPrice)}`
+        : formatRub(calc.minPrice);
+    }
+
+    els.priceRange.textContent = priceStr;
+    els.mobilePrice.textContent = priceStr;
+
+    // Duration & team
+    if (calc.effectiveTotal > 0) {
+      const fmtH = v => String(v).replace('.', ',');
+      els.durationBadge.textContent = `~${fmtH(calc.durLow)}–${fmtH(calc.durHigh)} ч`;
+      els.teamBadge.textContent = calc.teamSize === 1
+        ? '1 специалист'
+        : `${calc.teamSize} специалиста`;
+      els.durationBadge.classList.remove('hidden');
+      els.teamBadge.classList.remove('hidden');
+    } else {
+      els.durationBadge.classList.add('hidden');
+      els.teamBadge.classList.add('hidden');
+    }
+
+    // Min order & combo notes
+    if (calc.isMinApplied) {
+      els.minOrderNote.textContent = `Применён минимальный выезд ${formatRub(calc.minOrder)} (добавьте опции на разницу — будет выгоднее).`;
+      els.minOrderNote.classList.remove('hidden');
+    } else {
+      els.minOrderNote.classList.add('hidden');
+    }
+
+    if (calc.comboSaved > 0) {
+      els.comboSavedNote.textContent = `Экономия за комбо-заказ: ${formatRub(calc.comboSaved)}`;
+      els.comboSavedNote.classList.remove('hidden');
+    } else {
+      els.comboSavedNote.classList.add('hidden');
+    }
+
+    // Receipt lines
+    els.receiptList.innerHTML = '';
+    if (calc.lines.length === 0) {
+      const li = document.createElement('li');
+      li.innerHTML = '<span>Выберите параметры слева</span><span>0 ₽</span>';
+      els.receiptList.appendChild(li);
+    } else {
+      calc.lines.forEach(item => {
+        const li = document.createElement('li');
+        if (item.isDiscount) li.className = 'is-discount';
+        const val = item.price < 0 ? `−${formatRub(-item.price)}` : formatRub(item.price);
+        li.innerHTML = `<span>${item.label}</span><span>${val}</span>`;
+        els.receiptList.appendChild(li);
+      });
+    }
+
+    // CTA links
+    const message = buildMessageText(calc);
+    const encoded = encodeURIComponent(message);
+
+    if (CONFIG.whatsapp) {
+      const waDigits = String(CONFIG.whatsapp).replace(/\D/g, '');
+      els.btnWhatsapp.href = `https://wa.me/${waDigits}?text=${encoded}`;
+    }
+
+    if (CONFIG.telegram) {
+      const tgUser = String(CONFIG.telegram).replace(/^@/, '').replace(/^https?:\/\/t\.me\//i, '');
+      els.btnTelegram.href = `https://t.me/${tgUser}?text=${encoded}`;
+    }
+
+    els.btnCopy.dataset.message = message;
+    els.btnVk.dataset.message = message;
+
+    requestAnimationFrame(postEmbedHeight);
+  }
+
+  function bindStaticEvents() {
+    document.querySelectorAll('.mode-tab').forEach(btn => {
+      btn.addEventListener('click', () => {
+        state.mode = btn.dataset.mode;
+        syncModeUI();
+        updateAll();
+      });
+    });
+
+    function setArea(val) {
+      const clamped = Math.max(15, Math.min(350, parseInt(val, 10) || 15));
+      state.area = clamped;
+      els.areaInput.value = clamped;
+      els.areaSlider.value = Math.min(200, clamped);
+      document.querySelectorAll('.chip').forEach(c => {
+        c.classList.toggle('active', parseInt(c.dataset.area, 10) === clamped);
+      });
+      updateAll();
+    }
+
+    els.areaSlider.addEventListener('input', e => setArea(e.target.value));
+    els.areaInput.addEventListener('input', e => {
+      const v = parseInt(e.target.value, 10);
+      if (!Number.isNaN(v) && v >= 15 && v <= 350) {
+        state.area = v;
+        els.areaSlider.value = Math.min(200, v);
+        document.querySelectorAll('.chip').forEach(c => {
+          c.classList.toggle('active', parseInt(c.dataset.area, 10) === v);
+        });
+        updateAll();
+      }
+    });
+    els.areaInput.addEventListener('blur', e => setArea(e.target.value));
+
+    document.querySelectorAll('.chip').forEach(c => {
+      c.addEventListener('click', () => setArea(c.dataset.area));
+    });
+
+    els.bathMinus.addEventListener('click', () => {
+      if (state.bathrooms > 1) {
+        state.bathrooms -= 1;
+        els.bathValue.textContent = state.bathrooms;
+        updateAll();
+      }
+    });
+
+    els.bathPlus.addEventListener('click', () => {
+      if (state.bathrooms < 5) {
+        state.bathrooms += 1;
+        els.bathValue.textContent = state.bathrooms;
+        updateAll();
+      }
+    });
+
+    els.heavyDirtCheck.addEventListener('change', e => {
+      state.heavyDirt = e.target.checked;
+      updateAll();
+    });
+
+    els.timingSelect.addEventListener('change', e => {
+      state.timing = e.target.value;
+      els.customDateCol.classList.toggle('hidden', state.timing !== 'На конкретную дату');
+      updateAll();
+    });
+
+    els.customDateInput.addEventListener('change', e => {
+      state.customDate = e.target.value;
+      updateAll();
+    });
+
+    els.commentInput.addEventListener('input', e => {
+      state.comment = e.target.value;
+      updateAll();
+    });
+
+    async function copyText(text) {
+      try {
+        await navigator.clipboard.writeText(text);
+        return true;
+      } catch (e) {
+        const ta = document.createElement('textarea');
+        ta.value = text;
+        ta.style.position = 'fixed';
+        ta.style.opacity = '0';
+        document.body.appendChild(ta);
+        ta.select();
+        document.execCommand('copy');
+        ta.remove();
+        return true;
+      }
+    }
+
+    els.btnCopy.addEventListener('click', async () => {
+      const msg = els.btnCopy.dataset.message || '';
+      await copyText(msg);
+      showToast('Расчёт скопирован — вставьте в любой чат');
+    });
+
+    els.btnVk.addEventListener('click', async () => {
+      const msg = els.btnVk.dataset.message || '';
+      await copyText(msg);
+      showToast('Расчёт скопирован — вставьте в сообщения ВК');
+      if (CONFIG.vk) {
+        const url = CONFIG.vk.startsWith('http') ? CONFIG.vk : `https://vk.com/${CONFIG.vk.replace(/^@/, '')}`;
+        window.open(url, '_blank', 'noopener');
+      }
+    });
+
+    els.mobileScrollBtn.addEventListener('click', () => {
+      els.summaryCard.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    });
+
+    window.addEventListener('resize', postEmbedHeight);
+  }
+
+  async function boot() {
+    try {
+      CONFIG = await loadConfig();
+      if (CONFIG.cleaning && CONFIG.cleaning.types && CONFIG.cleaning.types.length > 0) {
+        const preferred = CONFIG.cleaning.types.find(t => t.id === 'general') || CONFIG.cleaning.types[0];
+        state.cleaningTypeId = preferred.id;
+      }
+      if (CONFIG.zones && CONFIG.zones.length > 0) {
+        state.zoneId = CONFIG.zones[0].id;
+      }
+
+      // Set min date = today
+      const today = new Date().toISOString().split('T')[0];
+      els.customDateInput.min = today;
+      els.customDateInput.value = today;
+      state.customDate = today;
+
+      initHeader();
+      renderCleaningTypes();
+      renderPropertyPills();
+      renderCounterList(els.cleaningCountersList, CONFIG.cleaning.counters, state.cleaningCounters);
+      renderAddonGrid(els.cleaningAddonsGrid, CONFIG.cleaning.addons, state.cleaningAddons);
+      renderCounterList(els.dryItemsList, CONFIG.dryCleaning.items, state.dryItems);
+      renderAddonGrid(els.dryAddonsGrid, CONFIG.dryCleaning.addons, state.dryAddons);
+      renderZones();
+      bindStaticEvents();
+      syncModeUI();
+      updateAll();
+    } catch (err) {
+      els.priceRange.textContent = 'Ошибка загрузки';
+      console.error(err);
+    }
+  }
+
+  boot();
+})();
