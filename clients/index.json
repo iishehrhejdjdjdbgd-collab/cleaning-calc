@@ -5,6 +5,16 @@
     "city": "Москва"
   },
   {
+    "slug": "bgclean-nn",
+    "brandName": "BG Clean",
+    "city": "Нижний Новгород"
+  },
+  {
+    "slug": "chistkadoma-sochi",
+    "brandName": "Чистка Дома",
+    "city": "Сочи"
+  },
+  {
     "slug": "himoff-tmn",
     "brandName": "Himoff Клининг",
     "city": "Тюмень"
@@ -30,6 +40,21 @@
     "city": "Челябинск"
   },
   {
+    "slug": "gorkyclean-nn",
+    "brandName": "Gorky CLEAN",
+    "city": "Нижний Новгород"
+  },
+  {
+    "slug": "moemdom-kld",
+    "brandName": "Моем Дом",
+    "city": "Калининград"
+  },
+  {
+    "slug": "cleantec-krs",
+    "brandName": "Клинтек (Cleantec)",
+    "city": "Красноярск"
+  },
+  {
     "slug": "profklin-smr",
     "brandName": "ПРОФКЛИН",
     "city": "Самара"
@@ -48,6 +73,26 @@
     "slug": "justclean-nsk",
     "brandName": "JustClean",
     "city": "Новосибирск"
+  },
+  {
+    "slug": "winclean-omsk",
+    "brandName": "WinClean",
+    "city": "Омск"
+  },
+  {
+    "slug": "cliningvlg-vlg",
+    "brandName": "КлинингМастер",
+    "city": "Волгоград"
+  },
+  {
+    "slug": "olga-vlg",
+    "brandName": "Клининг «Ольга»",
+    "city": "Волгоград"
+  },
+  {
+    "slug": "avrora-omsk",
+    "brandName": "Аврора-Клининг",
+    "city": "Омск"
   },
   {
     "slug": "megacleaning-krd",
@@ -85,8 +130,28 @@
     "city": "Новосибирск"
   },
   {
+    "slug": "kliningpro-msk",
+    "brandName": "Клининг-Про",
+    "city": "Москва"
+  },
+  {
     "slug": "moidodyr-smr",
     "brandName": "МОЙДОДЫР",
     "city": "Самара"
+  },
+  {
+    "slug": "mirklining-perm",
+    "brandName": "Мир клининга",
+    "city": "Пермь"
+  },
+  {
+    "slug": "chistayauborka-perm",
+    "brandName": "Чистая Уборка",
+    "city": "Пермь"
+  },
+  {
+    "slug": "chistulya-perm",
+    "brandName": "ЧистЮля Пермь",
+    "city": "Пермь"
   }
 ]

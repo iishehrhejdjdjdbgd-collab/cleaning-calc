@@ -14,6 +14,7 @@
   const state = {
     mode: 'cleaning',
     cleaningTypeId: 'general',
+    frequency: 'once', // once | biweekly | weekly
     propertyId: 'apartment',
     area: 50,
     bathrooms: 1,
@@ -50,6 +51,8 @@
     includesDetails: document.getElementById('includesDetails'),
     includesSummaryTitle: document.getElementById('includesSummaryTitle'),
     includesList: document.getElementById('includesList'),
+    frequencyBlock: document.getElementById('frequencyBlock'),
+    frequencyPills: document.getElementById('frequencyPills'),
     propertyPills: document.getElementById('propertyPills'),
     areaInput: document.getElementById('areaInput'),
     areaSlider: document.getElementById('areaSlider'),
@@ -310,6 +313,8 @@
       `;
       btn.addEventListener('click', () => {
         state.cleaningTypeId = t.id;
+        if (t.id !== 'regular') state.frequency = 'once';
+        syncFrequencyUI();
         renderCleaningTypes();
         renderIncludesList();
         updateAll();
@@ -317,6 +322,16 @@
       els.cleaningTypesGrid.appendChild(btn);
     });
     renderIncludesList();
+    syncFrequencyUI();
+  }
+
+  function syncFrequencyUI() {
+    const showFreq = state.cleaningTypeId === 'regular';
+    els.frequencyBlock.classList.toggle('hidden', !showFreq);
+    if (!showFreq) state.frequency = 'once';
+    els.frequencyPills.querySelectorAll('.pill-btn').forEach(btn => {
+      btn.classList.toggle('active', btn.dataset.freq === state.frequency);
+    });
   }
 
   function renderPropertyPills() {
@@ -494,6 +509,16 @@
         cleaningSum += extra;
         totalHours *= 1.2;
         lines.push({ label: `Сложные загрязнения (+${CONFIG.cleaning.heavyDirtPercent}%)`, price: extra });
+      }
+
+      if (state.cleaningTypeId === 'regular' && state.frequency !== 'once') {
+        const freqPct = state.frequency === 'weekly' ? 15 : 10;
+        const freqLabel = state.frequency === 'weekly' ? 'Регулярная (раз в неделю, −15%)' : 'Регулярная (раз в 2 недели, −10%)';
+        const disc = roundTo50(cleaningSum * (freqPct / 100));
+        if (disc > 0) {
+          cleaningSum -= disc;
+          lines.push({ label: freqLabel, price: -disc, isDiscount: true });
+        }
       }
     }
 
@@ -695,6 +720,14 @@
       btn.addEventListener('click', () => {
         state.mode = btn.dataset.mode;
         syncModeUI();
+        updateAll();
+      });
+    });
+
+    els.frequencyPills.querySelectorAll('.pill-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        state.frequency = btn.dataset.freq;
+        syncFrequencyUI();
         updateAll();
       });
     });
