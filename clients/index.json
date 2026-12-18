@@ -3,5 +3,75 @@
     "slug": "demo",
     "brandName": "ЧистоПро Клининг",
     "city": "Москва"
+  },
+  {
+    "slug": "vip-ekb",
+    "brandName": "Вип Клининг",
+    "city": "Екатеринбург"
+  },
+  {
+    "slug": "chistyulya-ekb",
+    "brandName": "Чистюля",
+    "city": "Екатеринбург"
+  },
+  {
+    "slug": "chistodom-nsk",
+    "brandName": "Чистодом",
+    "city": "Новосибирск"
+  },
+  {
+    "slug": "standart-nsk",
+    "brandName": "Стандарт Чистоты",
+    "city": "Новосибирск"
+  },
+  {
+    "slug": "justclean-nsk",
+    "brandName": "JustClean",
+    "city": "Новосибирск"
+  },
+  {
+    "slug": "megacleaning-krd",
+    "brandName": "MegaCleaning",
+    "city": "Краснодар"
+  },
+  {
+    "slug": "cleantime-krd",
+    "brandName": "CleanTime 911",
+    "city": "Краснодар"
+  },
+  {
+    "slug": "sbcleaning-krd",
+    "brandName": "SB Cleaning",
+    "city": "Краснодар"
+  },
+  {
+    "slug": "profklin-smr",
+    "brandName": "ПРОФКЛИН",
+    "city": "Самара"
+  },
+  {
+    "slug": "chistodoma63-smr",
+    "brandName": "ЧИСТОДОМА63",
+    "city": "Самара"
+  },
+  {
+    "slug": "uyutny-smr",
+    "brandName": "Уютный клининг",
+    "city": "Самара"
+  },
+  {
+    "slug": "moidodyr-smr",
+    "brandName": "МОЙДОДЫР",
+    "city": "Самара"
+  },
+  {
+    "slug": "chistart-kzn",
+    "brandName": "ЧистАРТ",
+    "city": "Казань"
+  },
+  {
+    "slug": "muslim-kzn",
+    "brandName": "Muslim Cleaning",
+    "city": "Казань"
   }
 ]
