@@ -509,27 +509,39 @@
   }
 
   function syncModeUI() {
-    document.querySelectorAll('.mode-tab').forEach(btn => {
-      btn.classList.toggle('active', btn.dataset.mode === state.mode);
-    });
-
-    const showCleaning = state.mode === 'cleaning' || state.mode === 'combo';
-    const showDry = state.mode === 'dry' || state.mode === 'combo';
-
-    els.cleaningSection.classList.toggle('hidden', !showCleaning);
-    els.drySection.classList.toggle('hidden', !showDry);
-
-    if (state.mode === 'dry') {
-      els.dryStepLabel.textContent = '2. Выберите мебель и ковры';
-      els.logisticsStepLabel.textContent = '3. Выезд и желаемая дата';
-    } else if (state.mode === 'combo') {
-      els.dryStepLabel.textContent = '4. Мебель и ковры для химчистки';
-      els.logisticsStepLabel.textContent = '5. Выезд и желаемая дата';
+    const modeCard = document.querySelector('.mode-tabs') ? document.querySelector('.mode-tabs').closest('.card') : null;
+    if (CONFIG.onlyDry) {
+      state.mode = 'dry';
+      if (modeCard) modeCard.classList.add('hidden');
+      els.cleaningSection.classList.add('hidden');
+      els.drySection.classList.remove('hidden');
+      els.dryStepLabel.textContent = '1. Выберите мебель и ковры';
+      els.logisticsStepLabel.textContent = '2. Выезд и желаемая дата';
     } else {
-      els.logisticsStepLabel.textContent = '4. Выезд и желаемая дата';
+      if (modeCard) modeCard.classList.remove('hidden');
+      document.querySelectorAll('.mode-tab').forEach(btn => {
+        btn.classList.toggle('active', btn.dataset.mode === state.mode);
+      });
+
+      const showCleaning = state.mode === 'cleaning' || state.mode === 'combo';
+      const showDry = state.mode === 'dry' || state.mode === 'combo';
+
+      els.cleaningSection.classList.toggle('hidden', !showCleaning);
+      els.drySection.classList.toggle('hidden', !showDry);
+
+      if (state.mode === 'dry') {
+        els.dryStepLabel.textContent = '2. Выберите мебель и ковры';
+        els.logisticsStepLabel.textContent = '3. Выезд и желаемая дата';
+      } else if (state.mode === 'combo') {
+        els.dryStepLabel.textContent = '4. Мебель и ковры для химчистки';
+        els.logisticsStepLabel.textContent = '5. Выезд и желаемая дата';
+      } else {
+        els.logisticsStepLabel.textContent = '4. Выезд и желаемая дата';
+      }
     }
 
-    if (showDry) {
+    const showDryNow = state.mode === 'dry' || state.mode === 'combo';
+    if (showDryNow) {
       const totalDryQty = Object.values(state.dryItems).reduce((a, b) => a + b, 0);
       if (totalDryQty === 0 && CONFIG.dryCleaning.items.length > 0) {
         const defaultItem = CONFIG.dryCleaning.items.find(i => i.id === 'sofa3') || CONFIG.dryCleaning.items[0];

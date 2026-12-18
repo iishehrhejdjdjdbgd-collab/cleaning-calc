@@ -62,6 +62,8 @@ VERIFIED_LEADS = [
         "radiusPreset": "pill",
         "color": "#0fa7d9",
         "defaultMode": "dry",
+        "onlyDry": true,
+        "tagline": "Выездная химчистка мебели и ковров",
         "phone": "+7 (926) 126-58-56",
         "whatsapp": "79261265856",
         "telegram": "chistkadoma",
@@ -250,6 +252,8 @@ VERIFIED_LEADS = [
         "radiusPreset": "sharp",
         "color": "#007dd1",
         "defaultMode": "dry",
+        "onlyDry": true,
+        "tagline": "Выездная химчистка мебели и ковров",
         "phone": "+7 (929) 044-81-22",
         "whatsapp": "",
         "telegram": "+79290448122",
@@ -465,6 +469,8 @@ VERIFIED_LEADS = [
         "radiusPreset": "pill",
         "color": "#30a3e2",
         "defaultMode": "dry",
+        "onlyDry": true,
+        "tagline": "Выездная химчистка мягкой мебели и ковров",
         "phone": "+7 (962) 055-28-01",
         "whatsapp": "",
         "telegram": "",
@@ -975,6 +981,9 @@ def main():
         cfg["theme"] = lead["theme"]
         cfg["radiusPreset"] = lead["radiusPreset"]
         cfg["defaultMode"] = lead["defaultMode"]
+        cfg["onlyDry"] = bool(lead.get("onlyDry", False))
+        if lead.get("tagline"):
+            cfg["tagline"] = lead["tagline"]
         cfg["brandName"] = lead["name"]
         cfg["city"] = lead["city"]
         cfg["accentColor"] = lead["color"]
