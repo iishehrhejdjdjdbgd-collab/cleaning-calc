@@ -9,7 +9,7 @@ session_start();
 
 // SHA-256 от пароля администратора
 $ADMIN_PASSWORD_HASH = '__ADMIN_HASH_PLACEHOLDER__';
-if ($ADMIN_PASSWORD_HASH === '__ADMIN_HASH_PLACEHOLDER__') {
+if (strpos($ADMIN_PASSWORD_HASH, 'PLACEHOLDER') !== false) {
     $ADMIN_PASSWORD_HASH = hash('sha256', 'clean2026');
 }
 
