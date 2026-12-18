@@ -12,7 +12,7 @@
   let CONFIG = null;
 
   const state = {
-    mode: 'cleaning', // cleaning | dry | combo
+    mode: 'cleaning',
     cleaningTypeId: 'general',
     propertyId: 'apartment',
     area: 50,
@@ -47,6 +47,9 @@
     logisticsStepLabel: document.getElementById('logisticsStepLabel'),
 
     cleaningTypesGrid: document.getElementById('cleaningTypesGrid'),
+    includesDetails: document.getElementById('includesDetails'),
+    includesSummaryTitle: document.getElementById('includesSummaryTitle'),
+    includesList: document.getElementById('includesList'),
     propertyPills: document.getElementById('propertyPills'),
     areaInput: document.getElementById('areaInput'),
     areaSlider: document.getElementById('areaSlider'),
@@ -87,7 +90,7 @@
   };
 
   function formatRub(n) {
-    return Math.round(n).toString().replace(/\B(?=(\d{3})+(?!\d))/g, ' ') + ' ₽';
+    return Math.round(n).toString().replace(/\B(?=(\d{3})+(?!\d))/g, '\u00A0') + '\u00A0₽';
   }
 
   function formatUnit(qty, unit) {
@@ -123,16 +126,42 @@
     return { r: (num >> 16) & 255, g: (num >> 8) & 255, b: num & 255 };
   }
 
-  function applyBrandColor(hex) {
-    if (!hex) return;
+  // Relative luminance -> crisp dark ink on bright yellow/lime/gold accents, white on dark accents
+  function computeContrastInk(r, g, b) {
+    const yiq = (r * 299 + g * 587 + b * 114) / 1000;
+    return yiq >= 158 ? '#111827' : '#ffffff';
+  }
+
+  function applyThemeAndBrand(cfg) {
+    document.body.classList.toggle('theme-dark', cfg.theme === 'dark');
+    document.body.classList.remove('radius-sharp', 'radius-pill');
+    if (cfg.radiusPreset === 'sharp') document.body.classList.add('radius-sharp');
+    if (cfg.radiusPreset === 'pill') document.body.classList.add('radius-pill');
+
+    const hex = cfg.accentColor || '#0d9488';
     const { r, g, b } = hexToRgb(hex);
-    const dark = `rgb(${Math.max(0, Math.round(r * 0.8))}, ${Math.max(0, Math.round(g * 0.8))}, ${Math.max(0, Math.round(b * 0.8))})`;
-    const soft = `rgba(${r}, ${g}, ${b}, 0.08)`;
-    const border = `rgba(${r}, ${g}, ${b}, 0.28)`;
-    document.documentElement.style.setProperty('--brand', hex);
-    document.documentElement.style.setProperty('--brand-dark', dark);
-    document.documentElement.style.setProperty('--brand-soft', soft);
-    document.documentElement.style.setProperty('--brand-border', border);
+    const ink = computeContrastInk(r, g, b);
+    const dark = `rgb(${Math.max(0, Math.round(r * 0.72))}, ${Math.max(0, Math.round(g * 0.72))}, ${Math.max(0, Math.round(b * 0.72))})`;
+    const isDarkTheme = cfg.theme === 'dark';
+    const soft = isDarkTheme ? `rgba(${r}, ${g}, ${b}, 0.16)` : `rgba(${r}, ${g}, ${b}, 0.09)`;
+    const border = isDarkTheme ? `rgba(${r}, ${g}, ${b}, 0.45)` : `rgba(${r}, ${g}, ${b}, 0.32)`;
+    const glow = `rgba(${r}, ${g}, ${b}, 0.2)`;
+
+    const root = document.documentElement.style;
+    root.setProperty('--brand', hex);
+    root.setProperty('--brand-dark', dark);
+    root.setProperty('--brand-ink', ink);
+    root.setProperty('--brand-soft', soft);
+    root.setProperty('--brand-border', border);
+    root.setProperty('--brand-glow', glow);
+  }
+
+  function updateSliderFill() {
+    const min = parseFloat(els.areaSlider.min) || 15;
+    const max = parseFloat(els.areaSlider.max) || 200;
+    const val = Math.min(max, Math.max(min, parseFloat(els.areaSlider.value) || 50));
+    const pct = ((val - min) / (max - min)) * 100;
+    document.documentElement.style.setProperty('--slider-pct', pct.toFixed(1) + '%');
   }
 
   function getInitials(name) {
@@ -141,7 +170,6 @@
     return (words[0] || 'КЛ').slice(0, 2).toUpperCase();
   }
 
-  // Optional live price overrides from published Google Sheet CSV (key,value)
   async function applyGoogleSheetPrices(cfg) {
     if (!cfg.googleSheetCsvUrl) return cfg;
     try {
@@ -183,7 +211,7 @@
         if (map[`zone_${z.id}`] !== undefined) z.price = map[`zone_${z.id}`];
       });
     } catch (e) {
-      // Silent fallback to config.json if sheet is unreachable
+      // Silent fallback to config.json
     }
     return cfg;
   }
@@ -206,16 +234,21 @@
 
   function initHeader() {
     document.title = `${CONFIG.brandName} — калькулятор уборки и химчистки`;
-    applyBrandColor(CONFIG.accentColor);
+    applyThemeAndBrand(CONFIG);
 
     if (CONFIG.isDemo && !isEmbed) {
       els.demoBanner.classList.remove('hidden');
-      els.demoBannerText.textContent = `Персональное демо для «${CONFIG.brandName}» (${CONFIG.city}). В боевой версии эта плашка убирается, подключается панель смены цен и встраивание на сайт.`;
+      els.demoBannerText.textContent = `Персональное демо для «${CONFIG.brandName}» (${CONFIG.city}). В боевой версии эта плашка убирается, подключается панель смены цен и встраивание на ваш сайт.`;
     } else {
       els.demoBanner.classList.add('hidden');
     }
 
-    els.brandMark.textContent = getInitials(CONFIG.brandName);
+    if (CONFIG.logoUrl) {
+      els.brandMark.innerHTML = `<img src="${CONFIG.logoUrl}" alt="${CONFIG.brandName}" />`;
+    } else {
+      els.brandMark.textContent = getInitials(CONFIG.brandName);
+    }
+
     els.brandName.textContent = CONFIG.brandName;
     els.cityBadge.textContent = CONFIG.city || '';
     els.cityBadge.classList.toggle('hidden', !CONFIG.city);
@@ -244,10 +277,21 @@
     els.extraBathHint.textContent = `1-й включён, каждый доп. +${formatRub(CONFIG.cleaning.extraBathroomPrice)}`;
     els.heavyDirtHint.textContent = `Требуется доп. химия и время (+${CONFIG.cleaning.heavyDirtPercent}%)`;
 
-    // Visibility of CTA buttons based on configured channels
     els.btnWhatsapp.classList.toggle('hidden', !CONFIG.whatsapp);
     els.btnTelegram.classList.toggle('hidden', !CONFIG.telegram);
     els.btnVk.classList.toggle('hidden', !CONFIG.vk);
+  }
+
+  function renderIncludesList() {
+    const cType = CONFIG.cleaning.types.find(t => t.id === state.cleaningTypeId) || CONFIG.cleaning.types[0];
+    const items = cType && Array.isArray(cType.includes) ? cType.includes : [];
+    if (items.length === 0) {
+      els.includesDetails.classList.add('hidden');
+      return;
+    }
+    els.includesDetails.classList.remove('hidden');
+    els.includesSummaryTitle.textContent = `Что входит в тариф «${cType.name}»`;
+    els.includesList.innerHTML = items.map(line => `<li>${line}</li>`).join('');
   }
 
   function renderCleaningTypes() {
@@ -267,10 +311,12 @@
       btn.addEventListener('click', () => {
         state.cleaningTypeId = t.id;
         renderCleaningTypes();
+        renderIncludesList();
         updateAll();
       });
       els.cleaningTypesGrid.appendChild(btn);
     });
+    renderIncludesList();
   }
 
   function renderPropertyPills() {
@@ -385,7 +431,6 @@
       els.logisticsStepLabel.textContent = '4. Выезд и желаемая дата';
     }
 
-    // Ensure at least one dry-cleaning item is pre-selected when entering dry/combo empty
     if (showDry) {
       const totalDryQty = Object.values(state.dryItems).reduce((a, b) => a + b, 0);
       if (totalDryQty === 0 && CONFIG.dryCleaning.items.length > 0) {
@@ -503,7 +548,6 @@
       maxPrice = roundTo50(effectiveTotal * (1 + spreadPct / 100));
     }
 
-    // Team size & duration calculation
     let teamSize = 1;
     if (totalHours > 11) teamSize = 3;
     else if (totalHours > 5.5) teamSize = 2;
@@ -539,16 +583,18 @@
       ? `На дату: ${state.customDate.split('-').reverse().join('.')}`
       : state.timing;
 
+    const fmtPlain = n => Math.round(n).toString().replace(/\B(?=(\d{3})+(?!\d))/g, ' ') + ' ₽';
+
     const priceText = calc.effectiveTotal === 0
       ? 'не выбраны позиции'
       : (calc.maxPrice > calc.minPrice
-        ? `${formatRub(calc.minPrice)} – ${formatRub(calc.maxPrice)}`
-        : formatRub(calc.minPrice));
+        ? `${fmtPlain(calc.minPrice)} – ${fmtPlain(calc.maxPrice)}`
+        : fmtPlain(calc.minPrice));
 
     const msgLines = [
       `Здравствуйте! Расчёт с калькулятора «${CONFIG.brandName}»:`,
       `• Услуга: ${modeNames[state.mode]}`,
-      ...calc.lines.map(l => `• ${l.label}: ${l.price < 0 ? '−' + formatRub(-l.price) : formatRub(l.price)}`),
+      ...calc.lines.map(l => `• ${l.label}: ${l.price < 0 ? '−' + fmtPlain(-l.price) : fmtPlain(l.price)}`),
       `• Ориентировочно: ${priceText}${calc.isMinApplied ? ' (минимальный выезд)' : ''}`,
       `• Желаемое время: ${timingText}`
     ];
@@ -570,7 +616,6 @@
   function updateAll() {
     const calc = calculate();
 
-    // Price display
     let priceStr = 'Выберите услуги';
     if (calc.effectiveTotal > 0) {
       priceStr = calc.maxPrice > calc.minPrice
@@ -581,7 +626,6 @@
     els.priceRange.textContent = priceStr;
     els.mobilePrice.textContent = priceStr;
 
-    // Duration & team
     if (calc.effectiveTotal > 0) {
       const fmtH = v => String(v).replace('.', ',');
       els.durationBadge.textContent = `~${fmtH(calc.durLow)}–${fmtH(calc.durHigh)} ч`;
@@ -595,7 +639,6 @@
       els.teamBadge.classList.add('hidden');
     }
 
-    // Min order & combo notes
     if (calc.isMinApplied) {
       els.minOrderNote.textContent = `Применён минимальный выезд ${formatRub(calc.minOrder)} (добавьте опции на разницу — будет выгоднее).`;
       els.minOrderNote.classList.remove('hidden');
@@ -610,7 +653,6 @@
       els.comboSavedNote.classList.add('hidden');
     }
 
-    // Receipt lines
     els.receiptList.innerHTML = '';
     if (calc.lines.length === 0) {
       const li = document.createElement('li');
@@ -626,7 +668,6 @@
       });
     }
 
-    // CTA links
     const message = buildMessageText(calc);
     const encoded = encodeURIComponent(message);
 
@@ -636,8 +677,11 @@
     }
 
     if (CONFIG.telegram) {
-      const tgUser = String(CONFIG.telegram).replace(/^@/, '').replace(/^https?:\/\/t\.me\//i, '');
-      els.btnTelegram.href = `https://t.me/${tgUser}?text=${encoded}`;
+      const tgVal = String(CONFIG.telegram).trim();
+      const tgPath = tgVal.startsWith('+')
+        ? tgVal
+        : tgVal.replace(/^@/, '').replace(/^https?:\/\/t\.me\//i, '');
+      els.btnTelegram.href = `https://t.me/${tgPath}?text=${encoded}`;
     }
 
     els.btnCopy.dataset.message = message;
@@ -660,6 +704,7 @@
       state.area = clamped;
       els.areaInput.value = clamped;
       els.areaSlider.value = Math.min(200, clamped);
+      updateSliderFill();
       document.querySelectorAll('.chip').forEach(c => {
         c.classList.toggle('active', parseInt(c.dataset.area, 10) === clamped);
       });
@@ -672,6 +717,7 @@
       if (!Number.isNaN(v) && v >= 15 && v <= 350) {
         state.area = v;
         els.areaSlider.value = Math.min(200, v);
+        updateSliderFill();
         document.querySelectorAll('.chip').forEach(c => {
           c.classList.toggle('active', parseInt(c.dataset.area, 10) === v);
         });
@@ -749,7 +795,8 @@
       await copyText(msg);
       showToast('Расчёт скопирован — вставьте в сообщения ВК');
       if (CONFIG.vk) {
-        const url = CONFIG.vk.startsWith('http') ? CONFIG.vk : `https://vk.com/${CONFIG.vk.replace(/^@/, '')}`;
+        const slug = CONFIG.vk.replace(/^https?:\/\/vk\.(com|ru)\//i, '').replace(/^@/, '');
+        const url = CONFIG.vk.startsWith('http') ? CONFIG.vk : `https://vk.me/${slug}`;
         window.open(url, '_blank', 'noopener');
       }
     });
@@ -758,6 +805,7 @@
       els.summaryCard.scrollIntoView({ behavior: 'smooth', block: 'start' });
     });
 
+    els.includesDetails.addEventListener('toggle', () => requestAnimationFrame(postEmbedHeight));
     window.addEventListener('resize', postEmbedHeight);
   }
 
@@ -775,7 +823,6 @@
         state.zoneId = CONFIG.zones[0].id;
       }
 
-      // Set min date = today
       const today = new Date().toISOString().split('T')[0];
       els.customDateInput.min = today;
       els.customDateInput.value = today;
@@ -790,11 +837,14 @@
       renderAddonGrid(els.dryAddonsGrid, CONFIG.dryCleaning.addons, state.dryAddons);
       renderZones();
       bindStaticEvents();
+      updateSliderFill();
       syncModeUI();
       updateAll();
     } catch (err) {
       els.priceRange.textContent = 'Ошибка загрузки';
       console.error(err);
+    } finally {
+      document.body.classList.remove('is-loading');
     }
   }
 

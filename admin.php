@@ -64,6 +64,11 @@ if ($isAuth && $_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['action']) 
         $config['accentColor'] = preg_match('/^#[0-9a-fA-F]{6}$/', (string)($_POST['accentColor'] ?? ''))
             ? (string)$_POST['accentColor']
             : ($config['accentColor'] ?? '#0d9488');
+        $config['theme'] = (($_POST['theme'] ?? 'light') === 'dark') ? 'dark' : 'light';
+        $rp = (string)($_POST['radiusPreset'] ?? 'medium');
+        $config['radiusPreset'] = in_array($rp, ['sharp', 'medium', 'pill'], true) ? $rp : 'medium';
+        $dm = (string)($_POST['defaultMode'] ?? 'cleaning');
+        $config['defaultMode'] = in_array($dm, ['cleaning', 'dry', 'combo'], true) ? $dm : 'cleaning';
         $config['phone'] = trim((string)($_POST['phone'] ?? ''));
         $config['whatsapp'] = preg_replace('/\D+/', '', (string)($_POST['whatsapp'] ?? ''));
         $config['telegram'] = ltrim(trim((string)($_POST['telegram'] ?? '')), '@');
@@ -231,6 +236,29 @@ $embedCode = '<iframe id="cleaning-calc-frame" src="' . $embedUrl . '" style="wi
           <div><label>ВКонтакте (логин или ссылка)</label><input type="text" name="vk" value="<?= h($config['vk'] ?? '') ?>" /></div>
           <div><label>Акционная плашка сверху</label><input type="text" name="promoText" value="<?= h($config['promoText'] ?? '') ?>" /></div>
           <div><label>Фирменный цвет</label><input type="color" name="accentColor" value="<?= h($config['accentColor'] ?? '#0d9488') ?>" /></div>
+          <div>
+            <label>Тема оформления</label>
+            <select name="theme" style="width:100%;padding:9px 11px;border:1.5px solid #cbd5e1;border-radius:9px;font-size:14px;">
+              <option value="light" <?= (($config['theme'] ?? 'light') === 'light') ? 'selected' : '' ?>>Светлая</option>
+              <option value="dark" <?= (($config['theme'] ?? 'light') === 'dark') ? 'selected' : '' ?>>Тёмная</option>
+            </select>
+          </div>
+          <div>
+            <label>Стиль углов (под ваш сайт)</label>
+            <select name="radiusPreset" style="width:100%;padding:9px 11px;border:1.5px solid #cbd5e1;border-radius:9px;font-size:14px;">
+              <option value="sharp" <?= (($config['radiusPreset'] ?? 'medium') === 'sharp') ? 'selected' : '' ?>>Строгие углы (6px)</option>
+              <option value="medium" <?= (($config['radiusPreset'] ?? 'medium') === 'medium') ? 'selected' : '' ?>>Универсальные (12px)</option>
+              <option value="pill" <?= (($config['radiusPreset'] ?? 'medium') === 'pill') ? 'selected' : '' ?>>Округлые кнопки (pill)</option>
+            </select>
+          </div>
+          <div>
+            <label>Стартовая вкладка</label>
+            <select name="defaultMode" style="width:100%;padding:9px 11px;border:1.5px solid #cbd5e1;border-radius:9px;font-size:14px;">
+              <option value="cleaning" <?= (($config['defaultMode'] ?? 'cleaning') === 'cleaning') ? 'selected' : '' ?>>Уборка</option>
+              <option value="dry" <?= (($config['defaultMode'] ?? 'cleaning') === 'dry') ? 'selected' : '' ?>>Химчистка</option>
+              <option value="combo" <?= (($config['defaultMode'] ?? 'cleaning') === 'combo') ? 'selected' : '' ?>>Уборка + Химчистка</option>
+            </select>
+          </div>
         </div>
       </div>
 

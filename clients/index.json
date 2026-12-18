@@ -5,9 +5,29 @@
     "city": "Москва"
   },
   {
+    "slug": "himoff-tmn",
+    "brandName": "Himoff Клининг",
+    "city": "Тюмень"
+  },
+  {
+    "slug": "devchonki-chel",
+    "brandName": "Клининг «Девчонки»",
+    "city": "Челябинск"
+  },
+  {
+    "slug": "domina-vrn",
+    "brandName": "Клининг Домина",
+    "city": "Воронеж"
+  },
+  {
     "slug": "olimp-nn",
     "brandName": "Олимп Клининг",
     "city": "Нижний Новгород"
+  },
+  {
+    "slug": "inspector74-chel",
+    "brandName": "Инспектор Чистоты74",
+    "city": "Челябинск"
   },
   {
     "slug": "profklin-smr",
@@ -20,24 +40,49 @@
     "city": "Екатеринбург"
   },
   {
+    "slug": "colibri-kzn",
+    "brandName": "Колибри Клининг",
+    "city": "Казань"
+  },
+  {
+    "slug": "justclean-nsk",
+    "brandName": "JustClean",
+    "city": "Новосибирск"
+  },
+  {
+    "slug": "megacleaning-krd",
+    "brandName": "MegaCleaning",
+    "city": "Краснодар"
+  },
+  {
     "slug": "sbcleaning-krd",
     "brandName": "SB Cleaning",
     "city": "Краснодар"
   },
   {
-    "slug": "2pcleaning-krd",
-    "brandName": "2П Клининг",
+    "slug": "cleantime-krd",
+    "brandName": "CleanTime 911",
     "city": "Краснодар"
   },
   {
-    "slug": "chistiydom-vk-nsk",
-    "brandName": "Чистый Дом НСК",
-    "city": "Новосибирск"
+    "slug": "uyutny-smr",
+    "brandName": "Уютный клининг",
+    "city": "Самара"
+  },
+  {
+    "slug": "muslim-kzn",
+    "brandName": "Muslim Cleaning",
+    "city": "Казань"
   },
   {
     "slug": "vip-ekb",
     "brandName": "Вип Клининг",
     "city": "Екатеринбург"
+  },
+  {
+    "slug": "chistiydom-vk-nsk",
+    "brandName": "Чистый Дом НСК",
+    "city": "Новосибирск"
   },
   {
     "slug": "moidodyr-smr",
