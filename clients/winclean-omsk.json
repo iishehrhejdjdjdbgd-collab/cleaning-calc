@@ -6,7 +6,7 @@
   "defaultMode": "dry",
   "brandName": "WinClean",
   "city": "Омск",
-  "tagline": "Уборка квартир и химчистка мебели",
+  "tagline": "Выездная химчистка мягкой мебели и ковров",
   "promoText": "Свободные окна до Нового года — расчёт за 20 секунд",
   "accentColor": "#30a3e2",
   "logoUrl": "",
@@ -254,5 +254,6 @@
       "price": 1000
     }
   ],
-  "layout": "widget"
+  "layout": "widget",
+  "onlyDry": true
 }

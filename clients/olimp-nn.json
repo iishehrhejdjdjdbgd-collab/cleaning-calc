@@ -254,5 +254,6 @@
       "price": 1000
     }
   ],
-  "layout": "landing"
+  "layout": "landing",
+  "onlyDry": false
 }
