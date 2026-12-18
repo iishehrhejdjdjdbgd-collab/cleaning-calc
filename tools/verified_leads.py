@@ -1246,6 +1246,13 @@ def main():
     (out_dir / "outreach.html").write_text(page, encoding="utf-8")
     print(f"Готово! Собраны {len(VERIFIED_LEADS)} проверенных демо и панель: {out_dir / 'outreach.html'}")
 
+    # Перезаписываем панель живыми человеческими текстами (чтобы не вернулись роботизированные)
+    try:
+        import human_outreach
+        human_outreach.main()
+    except Exception as exc:
+        print(f"ВНИМАНИЕ: не удалось применить живые тексты: {exc}")
+
 
 if __name__ == "__main__":
     main()
