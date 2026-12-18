@@ -1,0 +1,226 @@
+{
+  "slug": "chistiydom-vk-nsk",
+  "isDemo": true,
+  "brandName": "Чистый Дом НСК",
+  "city": "Новосибирск",
+  "tagline": "Уборка квартир и химчистка мебели",
+  "promoText": "Свободные окна до Нового года — расчёт за 20 секунд",
+  "accentColor": "#0d9488",
+  "phone": "+7 (923) 745-80-08",
+  "whatsapp": "79237458008",
+  "telegram": "",
+  "vk": "chistiydom_novosibirsk",
+  "email": "",
+  "workHours": "Ежедневно с 08:00 до 22:00",
+  "googleSheetCsvUrl": "",
+  "minOrder": 2500,
+  "priceSpreadPercent": 8,
+  "comboDiscountPercent": 7,
+  "cleaning": {
+    "types": [
+      {
+        "id": "regular",
+        "name": "Поддерживающая",
+        "badge": "",
+        "desc": "Пыль, полы, сантехника, поверхности кухни, вынос мусора",
+        "pricePerSqm": 80,
+        "minBase": 2500,
+        "hoursPerSqm": 0.045
+      },
+      {
+        "id": "general",
+        "name": "Генеральная",
+        "badge": "Хит к НГ",
+        "desc": "Труднодоступные места, жир и налёт, кафель, фасады, плинтусы",
+        "pricePerSqm": 150,
+        "minBase": 4200,
+        "hoursPerSqm": 0.085
+      },
+      {
+        "id": "post_repair",
+        "name": "После ремонта",
+        "badge": "",
+        "desc": "Строительная пыль, следы клея и затирки, обеспыливание стен",
+        "pricePerSqm": 195,
+        "minBase": 5500,
+        "hoursPerSqm": 0.105
+      }
+    ],
+    "propertyMultipliers": [
+      {
+        "id": "apartment",
+        "name": "Квартира",
+        "multiplier": 1.0
+      },
+      {
+        "id": "house",
+        "name": "Дом / коттедж",
+        "multiplier": 1.12
+      },
+      {
+        "id": "office",
+        "name": "Офис",
+        "multiplier": 0.95
+      }
+    ],
+    "extraBathroomPrice": 750,
+    "heavyDirtPercent": 18,
+    "counters": [
+      {
+        "id": "windows",
+        "name": "Мытьё окон",
+        "unit": "створка",
+        "price": 450,
+        "hours": 0.25,
+        "max": 25
+      },
+      {
+        "id": "balcony",
+        "name": "Балкон / лоджия",
+        "unit": "шт.",
+        "price": 1200,
+        "hours": 0.8,
+        "max": 4
+      },
+      {
+        "id": "ironing",
+        "name": "Глажка белья",
+        "unit": "час",
+        "price": 800,
+        "hours": 1.0,
+        "max": 5
+      }
+    ],
+    "addons": [
+      {
+        "id": "oven",
+        "name": "Духовка внутри",
+        "price": 850,
+        "hours": 0.6
+      },
+      {
+        "id": "fridge",
+        "name": "Холодильник внутри",
+        "price": 850,
+        "hours": 0.6
+      },
+      {
+        "id": "hood",
+        "name": "Вытяжка и микроволновка",
+        "price": 750,
+        "hours": 0.5
+      },
+      {
+        "id": "cabinets",
+        "name": "Кухонные шкафы внутри",
+        "price": 1100,
+        "hours": 0.8
+      },
+      {
+        "id": "chandelier",
+        "name": "Мытьё люстр / светильников",
+        "price": 650,
+        "hours": 0.4
+      }
+    ]
+  },
+  "dryCleaning": {
+    "items": [
+      {
+        "id": "sofa2",
+        "name": "Диван 2-местный",
+        "unit": "шт.",
+        "price": 2200,
+        "hours": 1.0,
+        "max": 5
+      },
+      {
+        "id": "sofa3",
+        "name": "Диван 3-местный",
+        "unit": "шт.",
+        "price": 2900,
+        "hours": 1.3,
+        "max": 5
+      },
+      {
+        "id": "sofa_corner",
+        "name": "Угловой диван",
+        "unit": "шт.",
+        "price": 3900,
+        "hours": 1.7,
+        "max": 4
+      },
+      {
+        "id": "armchair",
+        "name": "Кресло мягкое",
+        "unit": "шт.",
+        "price": 950,
+        "hours": 0.5,
+        "max": 8
+      },
+      {
+        "id": "chair",
+        "name": "Стул с мягкой обивкой",
+        "unit": "шт.",
+        "price": 350,
+        "hours": 0.2,
+        "max": 16
+      },
+      {
+        "id": "mattress1",
+        "name": "Матрас 1-спальный (2 стороны)",
+        "unit": "шт.",
+        "price": 1800,
+        "hours": 0.8,
+        "max": 5
+      },
+      {
+        "id": "mattress2",
+        "name": "Матрас 2-спальный (2 стороны)",
+        "unit": "шт.",
+        "price": 2800,
+        "hours": 1.2,
+        "max": 5
+      },
+      {
+        "id": "carpet",
+        "name": "Ковёр / ковролин",
+        "unit": "м²",
+        "price": 350,
+        "hours": 0.15,
+        "max": 60
+      }
+    ],
+    "addons": [
+      {
+        "id": "stains",
+        "name": "Сложные пятна / запах (животные, вино)",
+        "price": 700,
+        "hours": 0.4
+      },
+      {
+        "id": "antibac",
+        "name": "Антибактериальная обработка",
+        "price": 500,
+        "hours": 0.2
+      }
+    ]
+  },
+  "zones": [
+    {
+      "id": "city",
+      "name": "В черте города",
+      "price": 0
+    },
+    {
+      "id": "suburb",
+      "name": "Пригород до 15 км",
+      "price": 500
+    },
+    {
+      "id": "far",
+      "name": "За город 15–30 км",
+      "price": 1000
+    }
+  ]
+}

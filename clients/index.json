@@ -5,6 +5,46 @@
     "city": "Москва"
   },
   {
+    "slug": "olimp-nn",
+    "brandName": "Олимп Клининг",
+    "city": "Нижний Новгород"
+  },
+  {
+    "slug": "chistiydom-vk-nsk",
+    "brandName": "Чистый Дом НСК",
+    "city": "Новосибирск"
+  },
+  {
+    "slug": "azimut-nsk",
+    "brandName": "Азимут Клининг",
+    "city": "Новосибирск"
+  },
+  {
+    "slug": "uborkansk54",
+    "brandName": "Уборка-НСК",
+    "city": "Новосибирск"
+  },
+  {
+    "slug": "prostochisto-krd",
+    "brandName": "Просто-Чисто",
+    "city": "Краснодар"
+  },
+  {
+    "slug": "ekocleaning-krd",
+    "brandName": "ЭКО Клининг",
+    "city": "Краснодар"
+  },
+  {
+    "slug": "2pcleaning-krd",
+    "brandName": "2П Клининг",
+    "city": "Краснодар"
+  },
+  {
+    "slug": "chistart-kzn",
+    "brandName": "ЧистАРТ",
+    "city": "Казань"
+  },
+  {
     "slug": "vip-ekb",
     "brandName": "Вип Клининг",
     "city": "Екатеринбург"
@@ -63,11 +103,6 @@
     "slug": "moidodyr-smr",
     "brandName": "МОЙДОДЫР",
     "city": "Самара"
-  },
-  {
-    "slug": "chistart-kzn",
-    "brandName": "ЧистАРТ",
-    "city": "Казань"
   },
   {
     "slug": "muslim-kzn",
