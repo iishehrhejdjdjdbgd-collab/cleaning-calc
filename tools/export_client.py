@@ -86,6 +86,10 @@ def main():
         zf.write(ROOT / "index.html", "index.html")
         zf.write(ROOT / "styles.css", "styles.css")
         zf.write(ROOT / "app.js", "app.js")
+        if (ROOT / "assets" / "hero-interior.jpg").exists():
+            zf.write(ROOT / "assets" / "hero-interior.jpg", "assets/hero-interior.jpg")
+        if (ROOT / "assets" / "lenis.min.js").exists():
+            zf.write(ROOT / "assets" / "lenis.min.js", "assets/lenis.min.js")
         zf.writestr("config.json", json.dumps(cfg, ensure_ascii=False, indent=2))
         zf.writestr("admin.php", admin_php)
         zf.write(ROOT / "GOOGLE_SHEETS_TEMPLATE.csv", "GOOGLE_SHEETS_TEMPLATE.csv")

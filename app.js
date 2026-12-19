@@ -129,34 +129,90 @@
     return { r: (num >> 16) & 255, g: (num >> 8) & 255, b: num & 255 };
   }
 
-  // Relative luminance -> crisp dark ink on bright yellow/lime/gold accents, white on dark accents
-  function computeContrastInk(r, g, b) {
-    const yiq = (r * 299 + g * 587 + b * 114) / 1000;
-    return yiq >= 158 ? '#111827' : '#ffffff';
+  // True WCAG 2.1 relative luminance & contrast ratio
+  function srgbToLinear(c) {
+    const v = c / 255;
+    return v <= 0.03928 ? v / 12.92 : Math.pow((v + 0.055) / 1.055, 2.4);
+  }
+
+  function luminance(r, g, b) {
+    return 0.2126 * srgbToLinear(r) + 0.7152 * srgbToLinear(g) + 0.0722 * srgbToLinear(b);
+  }
+
+  function contrastRatio(rgbA, rgbB) {
+    const l1 = luminance(rgbA.r, rgbA.g, rgbA.b);
+    const l2 = luminance(rgbB.r, rgbB.g, rgbB.b);
+    return (Math.max(l1, l2) + 0.05) / (Math.min(l1, l2) + 0.05);
+  }
+
+  function scaleRgb(rgb, factor) {
+    return {
+      r: Math.max(0, Math.min(255, Math.round(rgb.r * factor))),
+      g: Math.max(0, Math.min(255, Math.round(rgb.g * factor))),
+      b: Math.max(0, Math.min(255, Math.round(rgb.b * factor)))
+    };
+  }
+
+  function rgbCss(rgb) {
+    return `rgb(${rgb.r}, ${rgb.g}, ${rgb.b})`;
+  }
+
+  function ensureAccessibleFill(rgb) {
+    const white = { r: 255, g: 255, b: 255 };
+    const inkDark = { r: 20, g: 20, b: 19 };
+    const cw = contrastRatio(rgb, white);
+    const cd = contrastRatio(rgb, inkDark);
+    if (cd >= 4.6 && cd > cw) {
+      return { fill: rgb, hover: scaleRgb(rgb, 0.9), ink: '#141413' };
+    }
+    let cur = rgb;
+    for (let f = 0.92; f >= 0.45 && contrastRatio(cur, white) < 4.7; f -= 0.06) {
+      cur = scaleRgb(rgb, f);
+    }
+    return { fill: cur, hover: scaleRgb(cur, 0.84), ink: '#ffffff' };
+  }
+
+  function ensureAccessibleText(rgb, isDarkTheme) {
+    const surface = isDarkTheme ? { r: 21, g: 24, b: 30 } : { r: 255, g: 255, b: 255 };
+    let cur = rgb;
+    if (isDarkTheme) {
+      for (let t = 0.12; t <= 0.85 && contrastRatio(cur, surface) < 4.7; t += 0.12) {
+        cur = {
+          r: Math.round(rgb.r + (255 - rgb.r) * t),
+          g: Math.round(rgb.g + (255 - rgb.g) * t),
+          b: Math.round(rgb.b + (255 - rgb.b) * t)
+        };
+      }
+    } else {
+      for (let f = 0.92; f >= 0.35 && contrastRatio(cur, surface) < 4.7; f -= 0.07) {
+        cur = scaleRgb(rgb, f);
+      }
+    }
+    return cur;
   }
 
   function applyThemeAndBrand(cfg) {
-    document.body.classList.toggle('theme-dark', cfg.theme === 'dark');
+    const isDarkTheme = cfg.theme === 'dark';
+    document.body.classList.toggle('theme-dark', isDarkTheme);
     document.body.classList.remove('radius-sharp', 'radius-pill');
     if (cfg.radiusPreset === 'sharp') document.body.classList.add('radius-sharp');
     if (cfg.radiusPreset === 'pill') document.body.classList.add('radius-pill');
 
-    const hex = cfg.accentColor || '#0d9488';
-    const { r, g, b } = hexToRgb(hex);
-    const ink = computeContrastInk(r, g, b);
-    const dark = `rgb(${Math.max(0, Math.round(r * 0.72))}, ${Math.max(0, Math.round(g * 0.72))}, ${Math.max(0, Math.round(b * 0.72))})`;
-    const isDarkTheme = cfg.theme === 'dark';
-    const soft = isDarkTheme ? `rgba(${r}, ${g}, ${b}, 0.16)` : `rgba(${r}, ${g}, ${b}, 0.09)`;
-    const border = isDarkTheme ? `rgba(${r}, ${g}, ${b}, 0.45)` : `rgba(${r}, ${g}, ${b}, 0.32)`;
-    const glow = `rgba(${r}, ${g}, ${b}, 0.2)`;
+    const hex = cfg.accentColor || '#0f766e';
+    const rgb = hexToRgb(hex);
+    const fillPair = ensureAccessibleFill(rgb);
+    const textRgb = ensureAccessibleText(rgb, isDarkTheme);
+    const soft = isDarkTheme ? `rgba(${rgb.r}, ${rgb.g}, ${rgb.b}, 0.16)` : `rgba(${rgb.r}, ${rgb.g}, ${rgb.b}, 0.08)`;
+    const border = isDarkTheme ? `rgba(${rgb.r}, ${rgb.g}, ${rgb.b}, 0.45)` : `rgba(${rgb.r}, ${rgb.g}, ${rgb.b}, 0.34)`;
 
     const root = document.documentElement.style;
     root.setProperty('--brand', hex);
-    root.setProperty('--brand-dark', dark);
-    root.setProperty('--brand-ink', ink);
+    root.setProperty('--brand-fill', rgbCss(fillPair.fill));
+    root.setProperty('--brand-fill-hover', rgbCss(fillPair.hover));
+    root.setProperty('--brand-text', rgbCss(textRgb));
+    root.setProperty('--brand-ink', fillPair.ink);
     root.setProperty('--brand-soft', soft);
     root.setProperty('--brand-border', border);
-    root.setProperty('--brand-glow', glow);
   }
 
   function updateSliderFill() {
@@ -351,24 +407,23 @@
     }
 
     const lfBrand = document.getElementById('lfBrand');
-    if (lfBrand) lfBrand.textContent = `${CONFIG.brandName}${CONFIG.city ? ' · ' + CONFIG.city : ''}`;
+    if (lfBrand) lfBrand.textContent = CONFIG.city ? `${CONFIG.brandName}, ${CONFIG.city}` : CONFIG.brandName;
     const lfMeta = document.getElementById('lfMeta');
     if (lfMeta) lfMeta.textContent = CONFIG.workHours || 'Ежедневно с 08:00 до 22:00';
 
-    // Scroll reveal observer
-    const revealEls = document.querySelectorAll('.reveal');
-    if ('IntersectionObserver' in window) {
-      const io = new IntersectionObserver((entries) => {
-        entries.forEach((entry, idx) => {
-          if (entry.isIntersecting) {
-            setTimeout(() => entry.target.classList.add('is-visible'), Math.min(idx * 70, 260));
-            io.unobserve(entry.target);
-          }
-        });
-      }, { threshold: 0.12 });
-      revealEls.forEach(el => io.observe(el));
-    } else {
-      revealEls.forEach(el => el.classList.add('is-visible'));
+    const heroCaption = document.getElementById('heroCaption');
+    if (heroCaption && CONFIG.tagline) heroCaption.textContent = CONFIG.tagline;
+
+    // Lenis inertial smooth scrolling on standalone landing (respecting reduced motion)
+    const prefersReduced = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    if (!prefersReduced && typeof window.Lenis === 'function' && !window._lenisInstance) {
+      const lenis = new window.Lenis({ duration: 1.05, smoothWheel: true });
+      window._lenisInstance = lenis;
+      function raf(time) {
+        lenis.raf(time);
+        requestAnimationFrame(raf);
+      }
+      requestAnimationFrame(raf);
     }
   }
 
@@ -518,14 +573,14 @@
   }
 
   function syncModeUI() {
-    const modeCard = document.querySelector('.mode-tabs') ? document.querySelector('.mode-tabs').closest('.card') : null;
+    const modeCard = document.getElementById('modeBand');
     if (CONFIG.onlyDry) {
       state.mode = 'dry';
       if (modeCard) modeCard.classList.add('hidden');
       els.cleaningSection.classList.add('hidden');
       els.drySection.classList.remove('hidden');
-      els.dryStepLabel.textContent = '1. Выберите мебель и ковры';
-      els.logisticsStepLabel.textContent = '2. Выезд и желаемая дата';
+      els.dryStepLabel.textContent = 'Мебель и ковры для химчистки';
+      els.logisticsStepLabel.textContent = 'Выезд и удобное время';
     } else {
       if (modeCard) modeCard.classList.remove('hidden');
       document.querySelectorAll('.mode-tab').forEach(btn => {
@@ -538,15 +593,8 @@
       els.cleaningSection.classList.toggle('hidden', !showCleaning);
       els.drySection.classList.toggle('hidden', !showDry);
 
-      if (state.mode === 'dry') {
-        els.dryStepLabel.textContent = '2. Выберите мебель и ковры';
-        els.logisticsStepLabel.textContent = '3. Выезд и желаемая дата';
-      } else if (state.mode === 'combo') {
-        els.dryStepLabel.textContent = '4. Мебель и ковры для химчистки';
-        els.logisticsStepLabel.textContent = '5. Выезд и желаемая дата';
-      } else {
-        els.logisticsStepLabel.textContent = '4. Выезд и желаемая дата';
-      }
+      els.dryStepLabel.textContent = 'Мебель и ковры для химчистки';
+      els.logisticsStepLabel.textContent = 'Выезд и удобное время';
     }
 
     const showDryNow = state.mode === 'dry' || state.mode === 'combo';
