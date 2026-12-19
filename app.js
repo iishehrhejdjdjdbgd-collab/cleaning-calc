@@ -297,7 +297,9 @@
 
     if (CONFIG.isDemo && !isEmbed) {
       els.demoBanner.classList.remove('hidden');
-      els.demoBannerText.textContent = `Персональное демо для «${CONFIG.brandName}» (${CONFIG.city}). В боевой версии эта плашка убирается, подключается панель смены цен и встраивание на ваш сайт.`;
+      const cleanName = String(CONFIG.brandName || '').replace(/[«»"]/g, '');
+      const citySuffix = CONFIG.city ? ` (${CONFIG.city})` : '';
+      els.demoBannerText.textContent = `Черновик для «${cleanName}»${citySuffix} — в готовой версии эта строка убирается.`;
     } else {
       els.demoBanner.classList.add('hidden');
     }
