@@ -85,6 +85,7 @@
     btnWhatsapp: document.getElementById('btnWhatsapp'),
     btnTelegram: document.getElementById('btnTelegram'),
     btnVk: document.getElementById('btnVk'),
+    vkHint: document.getElementById('vkHint'),
     btnCopy: document.getElementById('btnCopy'),
 
     mobilePrice: document.getElementById('mobilePrice'),
@@ -345,6 +346,7 @@
     els.btnWhatsapp.classList.toggle('hidden', !CONFIG.whatsapp);
     els.btnTelegram.classList.toggle('hidden', !CONFIG.telegram);
     els.btnVk.classList.toggle('hidden', !CONFIG.vk);
+    if (els.vkHint) els.vkHint.classList.toggle('hidden', !CONFIG.vk);
 
     initLandingMode();
   }
@@ -965,33 +967,33 @@
       updateAll();
     });
 
-    async function copyText(text) {
-      try {
-        await navigator.clipboard.writeText(text);
-        return true;
-      } catch (e) {
-        const ta = document.createElement('textarea');
-        ta.value = text;
-        ta.style.position = 'fixed';
-        ta.style.opacity = '0';
-        document.body.appendChild(ta);
-        ta.select();
-        document.execCommand('copy');
-        ta.remove();
-        return true;
+    function copySync(text) {
+      const ta = document.createElement('textarea');
+      ta.value = text;
+      ta.setAttribute('readonly', '');
+      ta.style.position = 'fixed';
+      ta.style.opacity = '0';
+      document.body.appendChild(ta);
+      ta.select();
+      let ok = false;
+      try { ok = document.execCommand('copy'); } catch (e) {}
+      ta.remove();
+      if (!ok && navigator.clipboard) {
+        navigator.clipboard.writeText(text).catch(() => {});
       }
+      return true;
     }
 
-    els.btnCopy.addEventListener('click', async () => {
+    els.btnCopy.addEventListener('click', () => {
       const msg = els.btnCopy.dataset.message || '';
-      await copyText(msg);
+      copySync(msg);
       showToast('Расчёт скопирован — вставьте в любой чат');
     });
 
-    els.btnVk.addEventListener('click', async () => {
+    els.btnVk.addEventListener('click', () => {
       const msg = els.btnVk.dataset.message || '';
-      await copyText(msg);
-      showToast('Расчёт скопирован — вставьте в сообщения ВК');
+      copySync(msg);
+      showToast('Расчёт скопирован — в чате ВК нажмите «Вставить»');
       if (CONFIG.vk) {
         const slug = CONFIG.vk.replace(/^https?:\/\/vk\.(com|ru)\//i, '').replace(/^@/, '');
         const url = CONFIG.vk.startsWith('http') ? CONFIG.vk : `https://vk.me/${slug}`;
